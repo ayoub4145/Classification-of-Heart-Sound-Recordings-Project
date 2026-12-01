@@ -30,7 +30,7 @@ for numero, cellule in enumerate(cellules):
     source = "".join(cellule["source"])
     titre = source.splitlines()[0][:90] if source.strip() else "(vide)"
     if titre.startswith("# Lancement baseline"):
-        # Les cellules suivantes (ancien essai 3 époques du pli 0, hors protocole) ne sont pas exécutées
+        # Arrêt avant la cellule de lancement (exécutée seulement en mode « reel »)
         print(f"\n[arrêt des cellules préparatoires] {titre}", flush=True)
         break
     if titre.startswith("# Lancement") or not source.strip():

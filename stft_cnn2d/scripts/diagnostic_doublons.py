@@ -22,7 +22,7 @@ from sklearn.model_selection import StratifiedGroupKFold
 
 racine = Path(os.environ.get(
     "RACINE_DONNEES",
-    "/home/haitam/master_up8/opti_tech/physionet.org/files/challenge-2016/1.0.0",
+    "../../physionet.org/files/challenge-2016/1.0.0",
 ))
 assert racine.is_dir(), f"Dossier introuvable : {racine} — définir RACINE_DONNEES (voir README.md)."
 GRAINE, N_PLIS = 42, 5
@@ -44,7 +44,7 @@ def nb_fenetres(n):
     return len(debuts)
 
 
-# ------------------------------------------------------------------ 0. Manifeste
+# 0. Manifeste
 lignes = []
 for dossier in sorted(racine.iterdir()):
     ref = dossier / "REFERENCE.csv"
@@ -83,7 +83,7 @@ print("frames wave == n scipy :", (m.frames_wave == m.n).all())
 val = m[m.partition == "validation"]
 trn = m[m.partition != "validation"]
 
-# ------------------------------------------------------------------ 1. Par nom
+# 1. Par nom
 print("\n== 1. Correspondance par nom (validation -> training) ==")
 par_nom = trn.set_index("record_id")
 assert par_nom.index.is_unique, "record_id non unique dans training-a..f"
@@ -98,7 +98,7 @@ if len(desacc):
 meme_contenu_nom = (v1.loc[trouves, "sha_audio"] == v1.loc[trouves, "sha_audio_trn"])
 print(f"même nom ET mêmes échantillons : {meme_contenu_nom.sum()} / {trouves.sum()}")
 
-# ------------------------------------------------------------------ 2. Par contenu
+# 2. Par contenu
 print("\n== 2. Correspondance par contenu (validation x training) ==")
 idx_trn = trn.groupby("sha_audio")["chemin"].apply(list)
 v2 = val.assign(match=val.sha_audio.map(idx_trn))
@@ -108,7 +108,6 @@ print(f"... dont fichier complet identique (SHA-256) : "
       f"{val.sha_fichier.isin(set(trn.sha_fichier)).sum()}")
 nb_cibles = v2.loc[exact, "match"].map(len)
 print("nombre de correspondances par copie :", dict(Counter(nb_cibles)))
-# cohérence nom / contenu
 coherent = v2.loc[exact].apply(
     lambda r: any(Path(c).stem == r.record_id for c in r.match), axis=1)
 print(f"correspondance contenu == correspondance nom : {coherent.sum()} / {exact.sum()}")
@@ -116,7 +115,7 @@ lbl_trn = trn.set_index("chemin")["label"]
 desacc_c = v2.loc[exact].apply(lambda r: any(lbl_trn[c] != r.label for c in r.match), axis=1)
 print(f"désaccords de label (contenu) : {desacc_c.sum()}")
 
-# ------------------------------------------------------------------ 3. Doublons internes
+# 3. Doublons internes
 print("\n== 3. Doublons internes à training-a..f ==")
 for cle in ["sha_audio", "sha_fichier", "md5_fichier"]:
     g = trn.groupby(cle).filter(lambda x: len(x) > 1)
@@ -125,7 +124,7 @@ g = trn.groupby("sha_audio").filter(lambda x: len(x) > 1).sort_values(["sha_audi
 for h, x in g.groupby("sha_audio"):
     print(f"  {h[:12]}  {list(x.chemin)}  labels={list(x.label)}  n={list(x.n)}")
 
-# ------------------------------------------------------------------ 4. Quasi-doublons
+# 4. Quasi-doublons
 print("\n== 4. Quasi-doublons ==")
 sans_exact = val[~exact]
 print(f"validation sans correspondance exacte : {len(sans_exact)}")
@@ -229,7 +228,7 @@ recouv = pd.DataFrame(recouv)
 print(f"paires à recouvrement exact (≥{W} éch.) hors doublons exacts : {len(recouv)}")
 print(recouv.to_string(index=False))
 
-# ------------------------------------------------------------------ 5. Fuite
+# 5. Fuite
 annot = pd.read_csv(racine / "annotations" / "Online_Appendix_training_set.csv",
                     dtype=str, keep_default_na=False)
 annot.columns = annot.columns.str.strip()
@@ -313,13 +312,13 @@ ancien = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"] + ["v
 pli0 = ancien[ancien.pli == 0]
 print(f"contrôle ancien pli 0 : test_fen={pli0.fenetres.sum()}, "
       f"app_fen={ancien[ancien.pli != 0].fenetres.sum()}")
-actuel = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"]),
-                       "protocole actuel du notebook (a..f, 3240)")
+sans_regroupement = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"]),
+                       "groupes sans regroupement des recouvrements (a..f, 3240)")
 print("\nCopies de validation par partition d'origine et label :")
 print(pd.crosstab(v1.loc[trouves, "partition_trn"], v1.loc[trouves, "label"], margins=True))
 
 
-# ------------------------------------------------------------------ 6. Traçabilité
+# 6. Traçabilité
 # Composantes connexes des recouvrements partiels, restreintes à training-a..f
 paires_trn = []
 for (a, b), positions in sorted(liens.items()):

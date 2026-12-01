@@ -13,7 +13,7 @@ export RACINE_DONNEES="$PWD/physionet.org/files/challenge-2016/1.0.0"
 cd stft_cnn2d && jupyter lab
 ```
 
-Sans la variable, le code utilise une valeur par défaut, le chemin local de l'auteur : `/home/haitam/master_up8/opti_tech/physionet.org/files/challenge-2016/1.0.0`. Si ce dossier est introuvable, une assertion le signale.
+Sans la variable, le code utilise le chemin relatif `../../physionet.org/files/challenge-2016/1.0.0`, compté depuis `stft_cnn2d/`. Les données sont alors attendues dans le dossier parent du dépôt. Si ce dossier est introuvable, une assertion le signale.
 
 Les autres chemins sont relatifs à `stft_cnn2d/`, qui doit donc être le répertoire de travail : `metadonnees/` et `resultats/`.
 
@@ -28,11 +28,19 @@ Les autres chemins sont relatifs à `stft_cnn2d/`, qui doit donc être le réper
 - **Contrôle par pli :** aucun groupe, aucun `hash_audio` et aucune paire à recouvrement partiel ne sont partagés entre apprentissage et test.
 - **Régénérer les tables de recouvrement :** `python scripts/diagnostic_doublons.py --ecrire`. Sans `--ecrire`, le script ne fait que lire.
 
+## Historique du protocole
+
+| Étape | Constat | Décision |
+|---|---|---|
+| Exclusion de `validation` | Les 301 enregistrements de `validation` sont des copies exactes d'enregistrements de `training-a` à `training-e` (même nom, mêmes échantillons, mêmes labels). Avec un groupe distinct par copie, 250 paires original/copie étaient séparées entre apprentissage et test, soit 12 à 17 % des fenêtres de test selon le pli. | Le dossier est exclu, ce qui ramène le jeu à 3 240 enregistrements. |
+| Regroupement des recouvrements | 37 paires de `training-e` partagent des segments audio exacts (troncatures, sous-segments, chevauchements ; 45 fichiers, tous normaux). Le MD5 du fichier entier ne les détecte pas. Avec un groupe par enregistrement, 29 de ces paires étaient séparées entre apprentissage et test. | Un groupe par composante connexe. Le MD5 du fichier est remplacé par `hash_audio`, le SHA-256 des échantillons, indépendant de l'en-tête WAV. Les plis sont recalculés avec la même graine. |
+| Baseline à époques fixes | Le protocole B2 initial choisissait E* par validation interne dans chaque pli, et ses résultats provenaient de l'ancien découpage. | Remplacement par la baseline N7, à 10 époques fixes. Les anciens résultats B2 ne sont pas versionnés et ne doivent pas être cités. |
+
 ## Baseline (N7) et empreinte (N8)
 
 - **Entraînement :** MobileNetV2 entraîné de zéro, graine 42 sur chaque pli, **10 époques fixes**, taux d'apprentissage en décroissance cosinus de 1e-3 à 0 (par lot), Adam, lots de 16. On garde les poids de la dernière époque : il n'y a ni sélection ni arrêt anticipé, et le pli de test n'est lu qu'à l'évaluation finale.
 - **Préparation par pli :** normalisation et poids de classes (méthode C : un enregistrement, une contribution) calculés sur l'apprentissage du pli uniquement.
-- **Réserve sur E :** le choix de E = 10 s'appuie sur les courbes de validation interne des anciens plis (`resultats/B2_mobilenetv2_obsolete`), qui contiennent des enregistrements aujourd'hui en test.
+- **Réserve sur E :** le choix de E = 10 s'appuie sur les courbes de validation interne des anciens plis B2, non versionnées, qui contiennent des enregistrements aujourd'hui en test.
 
 | Métrique (par enregistrement, seuil 0,5) | Moyenne ± écart-type (5 plis) |
 |---|---|
@@ -47,20 +55,21 @@ Les autres chemins sont relatifs à `stft_cnn2d/`, qui doit donc être le réper
 - 8,7 Mio en FP32 ;
 - 133,2 M MACs pour le CNN (`torch.utils.flop_counter` ; thop donne 144,5 M parce qu'il compte en plus les BatchNorm) ;
 - STFT ≈ 0,9 MFLOPs ;
-- latence CPU en batch 1 sur la chaîne STFT + modèle : 15,9 ms par fenêtre avec 1 thread (i7-10850H).
+- latence CPU avec un lot de 1, sur la chaîne STFT + modèle : 15,9 ms par fenêtre avec 1 fil d'exécution (i7-10850H).
+
+**Note sur `metriques.json` :** le champ `reserve_choix_e` de chaque `resultats/B2_mobilenetv2/pli_*/metriques.json` mentionne le dossier `resultats/B2_mobilenetv2_obsolete`. C'est l'emplacement local des anciens résultats B2 au moment du calcul. Ce dossier n'est pas versionné, et ces fichiers de résultats sont laissés tels quels.
 
 ## Arborescence
 
 | Chemin | Contenu |
 |---|---|
-| `opti_cardial.ipynb` | Audit, plis, fenêtres, STFT, entraînement (N1 à N8) |
+| `opti_cardial.ipynb` | Audit des données, plis sans fuite, fenêtres, STFT, briques d'entraînement, baseline (N7) et empreinte (N8) |
 | `scripts/diagnostic_doublons.py` | Diagnostic des doublons et des recouvrements ; `--ecrire` génère `metadonnees/` |
 | `scripts/executer_notebook.py` | Exécute les cellules du notebook hors Jupyter : `test <dossier>` (mini-pli) ou `reel` |
 | `metadonnees/` | Tables de recouvrements partiels (traçabilité des groupes) |
-| `resultats/B2_mobilenetv2/` | Baseline par pli (`metriques.json`, `predictions.csv`, `historique.csv`, `courbes.png`), `resume.csv`, `empreinte.json` |
-| `resultats/B2_mobilenetv2_obsolete/` | Anciens résultats B2, obtenus sur des plis avec recouvrements : **à ne pas citer** |
+| `resultats/B2_mobilenetv2/` | Baseline par pli (`metriques.json`, `predictions.csv`, `historique.csv`, `courbes.png`), `resume.csv`, `predictions_hors_echantillon.csv`, `decoupages.csv`, `empreinte.json` |
 
-Les poids `modele.pt` (≈ 8,8 Mo par pli) ne sont pas versionnés. Il faut relancer la cellule « # Lancement baseline » pour les régénérer : environ 2 h sur une Quadro T1000. Un pli déjà terminé avec le même découpage n'est pas relancé.
+Les poids `modele.pt` (≈ 8,8 Mo par pli) et les journaux d'exécution ne sont pas versionnés. Il faut relancer la cellule « # Lancement baseline » pour régénérer les poids : environ 2 h sur une Quadro T1000. Un pli déjà terminé avec le même découpage n'est pas relancé.
 
 ## Limites
 
