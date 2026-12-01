@@ -1,0 +1,13 @@
+# Données brutes PhysioNet (dossier ou lien symbolique)
+physionet.org
+# Poids de modèles (lourds, régénérables)
+*.pt
+*.pth
+# Documents (dont PDF du cours)
+*.pdf
+# Copies locales du notebook
+sauvegardes/
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc

@@ -1,0 +1,858 @@
+
+========== [0] from pathlib import Path
+
+training-a
+  Labels : 409 {'1': 292, '-1': 117}
+  WAV : 409
+  Label sans WAV : 0 []
+  WAV sans label : 0 []
+
+training-b
+  Labels : 490 {'-1': 386, '1': 104}
+  WAV : 490
+  Label sans WAV : 0 []
+  WAV sans label : 0 []
+
+training-c
+  Labels : 31 {'1': 24, '-1': 7}
+  WAV : 31
+  Label sans WAV : 0 []
+  WAV sans label : 0 []
+
+training-d
+  Labels : 55 {'-1': 27, '1': 28}
+  WAV : 55
+  Label sans WAV : 0 []
+  WAV sans label : 0 []
+
+training-e
+  Labels : 2141 {'-1': 1958, '1': 183}
+  WAV : 2141
+  Label sans WAV : 0 []
+  WAV sans label : 0 []
+
+training-f
+  Labels : 114 {'-1': 80, '1': 34}
+  WAV : 114
+  Label sans WAV : 0 []
+  WAV sans label : 0 []
+
+validation
+  Labels : 301 {'1': 151, '-1': 150}
+  WAV : 301
+  Label sans WAV : 0 []
+  WAV sans label : 0 []
+---------- [0] 0.1 s
+
+========== [1] import wave
+Enregistrements valides : 3541
+Erreurs de lecture audio : 0
+Étiquettes inconnues : 0
+
+Effectifs par partition et par classe :
+training-a: {'anormal': 292, 'normal': 117}
+training-b: {'normal': 386, 'anormal': 104}
+training-c: {'anormal': 24, 'normal': 7}
+training-d: {'normal': 27, 'anormal': 28}
+training-e: {'normal': 1958, 'anormal': 183}
+training-f: {'normal': 80, 'anormal': 34}
+validation: {'anormal': 151, 'normal': 150}
+
+Exemples d'erreurs audio : []
+Étiquettes inconnues : []
+---------- [1] 0.3 s
+
+========== [2] from collections import Counter, defaultdict
+
+training-a (409 enregistrements)
+  Fréquences d'échantillonnage : {2000: 409}
+  Nombre de canaux : {1: 409}
+  Durée en secondes : min=9.27, médiane=35.60, max=36.50
+
+training-b (490 enregistrements)
+  Fréquences d'échantillonnage : {2000: 490}
+  Nombre de canaux : {1: 490}
+  Durée en secondes : min=5.31, médiane=8.00, max=8.00
+
+training-c (31 enregistrements)
+  Fréquences d'échantillonnage : {2000: 31}
+  Nombre de canaux : {1: 31}
+  Durée en secondes : min=9.65, médiane=44.42, max=122.00
+
+training-d (55 enregistrements)
+  Fréquences d'échantillonnage : {2000: 55}
+  Nombre de canaux : {1: 55}
+  Durée en secondes : min=6.61, médiane=12.33, max=48.54
+
+training-e (2141 enregistrements)
+  Fréquences d'échantillonnage : {2000: 2141}
+  Nombre de canaux : {1: 2141}
+  Durée en secondes : min=8.06, médiane=21.08, max=101.67
+
+training-f (114 enregistrements)
+  Fréquences d'échantillonnage : {2000: 114}
+  Nombre de canaux : {1: 114}
+  Durée en secondes : min=29.38, médiane=31.73, max=59.62
+
+validation (301 enregistrements)
+  Fréquences d'échantillonnage : {2000: 301}
+  Nombre de canaux : {1: 301}
+  Durée en secondes : min=5.31, médiane=20.69, max=122.00
+---------- [2] 0.0 s
+
+========== [3] import pandas as pd
+            enregistrements  ...  sujets_distincts
+partition                    ...                  
+training-a              409  ...                 0
+training-b              490  ...               106
+training-c               31  ...                 0
+training-d               55  ...                 0
+training-e             2141  ...                 0
+training-f              114  ...                 0
+validation              301  ...                 0
+
+[7 rows x 4 columns]
+Exemples avec un identifiant patient :
+      partition record_id original_record subject_id
+409  training-b     b0001      S98f2_data         98
+410  training-b     b0002     S179f1_data        179
+411  training-b     b0003     S173f2_data        173
+412  training-b     b0004      S73f5_data         73
+413  training-b     b0005     S145f1_data        145
+414  training-b     b0006     S175f5_data        175
+415  training-b     b0007      S87f4_data         87
+416  training-b     b0008     S190f1_data        190
+417  training-b     b0009       S7f4_data          7
+418  training-b     b0010      S60f4_data         60
+419  training-b     b0011     S192f1_data        192
+420  training-b     b0012     S146f3_data        146
+421  training-b     b0013      S44f6_data         44
+422  training-b     b0014     S113f6_data        113
+423  training-b     b0015      S24f4_data         24
+---------- [3] 0.4 s
+
+========== [4] import hashlib
+Contrôles anti-fuite passés pour les 5 plis : groupes, hash_audio, recouvrements partiels.
+Groupes : 2819 (dont 45 enregistrements dans 8 groupes de recouvrement)
+Effectifs de validation par pli et par classe :
+classe  anormal  normal
+pli                    
+0           133     515
+1           133     515
+2           133     515
+3           133     515
+4           133     515
+Répartition des sources dans chaque pli :
+partition  training-a  training-b  ...  training-e  training-f
+pli                                ...                        
+0                  97         105  ...         413          21
+1                  80         104  ...         428          22
+2                  68          80  ...         453          28
+3                  80         101  ...         431          18
+4                  84         100  ...         416          25
+
+[5 rows x 6 columns]
+
+Données pour la validation croisée : 3240 enregistrements
+Nombre de plis : 5
+---------- [4] 4.3 s
+
+========== [5] FREQUENCE = 2000
+Enregistrements : 3240
+Fenêtres : 27688
+
+Nombre de fenêtres par enregistrement :
+count    3240.000000
+mean        8.545679
+std         4.926544
+min         2.000000
+25%         5.000000
+50%         8.000000
+75%        12.000000
+max        48.000000
+dtype: float64
+
+Fenêtres par pli et par classe :
+classe  anormal  normal
+pli                    
+0          1242    4106
+1          1369    4207
+2          1253    4390
+3          1315    4179
+4          1369    4258
+    partition record_id        chemin_relatif  ... numero_fenetre  debut    fin
+0  training-a     a0001  training-a/a0001.wav  ...              0      0  10000
+1  training-a     a0001  training-a/a0001.wav  ...              1   5000  15000
+2  training-a     a0001  training-a/a0001.wav  ...              2  10000  20000
+3  training-a     a0001  training-a/a0001.wav  ...              3  15000  25000
+4  training-a     a0001  training-a/a0001.wav  ...              4  20000  30000
+
+[5 rows x 11 columns]
+---------- [5] 0.2 s
+
+========== [6] # Comparaison ancien / nouveau découpage (2026-12-01) — enregistrements, fenêtres, classes
+Ancien découpage : 3240 enregistrements, 29 paires à recouvrement coupées (mesuré).
+               enr_app  enr_test  ...  %anormal_test  recouvrements_coupés
+pli decoupage                     ...                                     
+0   ancien        2592       648  ...          20.52                    16
+    nouveau       2592       648  ...          20.52                     0
+1   ancien        2592       648  ...          20.52                    12
+    nouveau       2592       648  ...          20.52                     0
+2   ancien        2592       648  ...          20.52                    10
+    nouveau       2592       648  ...          20.52                     0
+3   ancien        2592       648  ...          20.52                     8
+    nouveau       2592       648  ...          20.52                     0
+4   ancien        2592       648  ...          20.52                    12
+    nouveau       2592       648  ...          20.52                     0
+
+[10 rows x 8 columns]
+Enregistrements ayant changé de pli : 2565
+---------- [6] 0.1 s
+
+========== [7] import numpy as np
+Enregistrement : a0001
+Classe : (anormal , pli : 1)
+Dimensions : (10000,)
+Durée : 5.0 s
+Amplitude : [-0.1124, 0.1921]
+---------- [7] 0.1 s
+
+========== [8] from scipy.signal import stft
+Dimensions (fréquences, temps) : (129, 153)
+Valeurs : [-120.0, -31.4] dB
+---------- [8] 0.2 s
+
+========== [9] fig, axes = plt.subplots(2, 3, figsize=(15, 7), constrained_layout=True)
+---------- [9] 0.1 s
+
+========== [10] # Configuration de l'expérience B2 et reproductibilité
+python              : 3.14.6
+torch               : 2.14.1+cu130
+torchvision         : 0.29.2+cu132
+cuda                : 13.0
+cudnn               : 92400
+gpu                 : Quadro T1000
+cudnn_deterministic : True
+cudnn_benchmark     : False
+
+Protocole B2 : {'nom': 'B2_mobilenetv2', 'dossier': PosixPath('resultats/B2_mobilenetv2'), 'e_max': 15, 'patience': 4, 'critere_selection': 'balanced_accuracy', 'seuil': 0.5, 'taux_apprentissage': 0.001, 'taille_lot': 16, 'taille_lot_stats': 64, 'n_sous_plis_internes': 5}
+Test rapide  : {'nom': 'test_rapide', 'dossier': PosixPath('resultats/test_rapide'), 'e_max': 2, 'patience': 1}
+---------- [10] 3.1 s
+
+========== [11] import torch
+Enregistrements testés : 12 (6 sources × 2 classes)
+Fenêtres testées : 140
+Labels (normal → 0, anormal → 1) : {0: 6, 1: 6}
+Lot DataLoader : (8, 1, 129, 153)
+Tous les contrôles DatasetPCG sont passés.
+Fenêtres d'apprentissage : 22340
+Fenêtres de validation : 5348
+Dimensions du lot : torch.Size([16, 1, 129, 153])
+Labels : [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0]
+Exemples d'enregistrements : ('training-a/a0050.wav', 'training-e/e01722.wav', 'training-e/e01169.wav')
+---------- [11] 0.3 s
+
+========== [12] def calculer_statistiques(table_fenetres, taille_lot):
+Contrôle demo (140 fenêtres) : moyenne -72.3961 dB, écart-type 19.0971 dB (identiques au calcul NumPy direct)
+Moyenne apprentissage : -75.4588 dB
+Écart-type apprentissage : 17.5419 dB
+---------- [12] 26.3 s
+
+========== [13] def creer_loader(table_fenetres, moyenne, ecart_type, taille_lot, melanger, graine=None):
+Tests demo : 83 fenêtres app / 57 fenêtres eval
+Normalisation app : moyenne 1.21e-07, écart-type 1.000000
+Tous les contrôles des DataLoaders sont passés.
+Fenêtres d'apprentissage : 22340
+Fenêtres de validation : 5348
+---------- [13] 0.7 s
+
+========== [14] from torch import nn
+Paramètres par modèle : 2,225,858
+Tenseurs aléatoires différents entre graines 142 et 242 : 54
+Taux d'apprentissage : 0.001
+Tous les contrôles de creer_modele_et_optimiseur sont passés.
+---------- [14] 0.4 s
+
+========== [15] def calculer_poids_fenetres(table_fenetres):
+Demo — enregistrements [normal, anormal] : [6, 6] | fenêtres : [72, 68]
+Demo — poids par fenêtre : min 0.4321, max 3.8889 ; contributions des classes : 70.00 / 70.00
+Pli 0 — enregistrements [normal, anormal] : [2060, 532]
+Pli 0 — fenêtres [normal, anormal] : [17034, 5306]
+Pli 0 — contribution par enregistrement [normal, anormal] : [ 5.4223 20.9962]
+---------- [15] 0.0 s
+
+========== [16] from time import perf_counter
+---------- [16] 0.0 s
+
+========== [17] from sklearn.metrics import (
+---------- [17] 0.0 s
+
+========== [18] # N2 — Découpages B2 : plis externes, découpage interne groupé, sous-ensemble de test
+Découpages B2 (protocole réel) :
+    sous_app (N/A) val_interne (N/A) val_externe (N/A) fenêtres sa/vi/ve
+pli                                                                     
+0         1648/425           412/107           515/133   17822/4518/5348
+1         1648/425           412/107           515/133   17679/4433/5576
+2         1648/426           412/106           515/133   17511/4534/5643
+3         1648/425           412/107           515/133   17573/4621/5494
+4         1648/426           412/106           515/133   17493/4568/5627
+<cellule 18: # N2 — Découpages B2 : plis externes, dé>:133: UserWarning: you are shuffling a 'ArrowStringArray' object which is not a subclass of 'Sequence'; `shuffle` is not guaranteed to behave correctly. E.g., non-numpy array/tensor objects with view semantics may contain duplicates after shuffling.
+Sous-ensemble de test : 60 enregistrements, 544 fenêtres, sources ['training-a', 'training-b', 'training-c', 'training-d', 'training-e', 'training-f']
+Tous les contrôles N2 sont passés.
+---------- [18] 10.1 s
+
+========== [19] # N3 — Préparation d'une phase B2 : statistiques, poids C, critère et loaders
+Phase 1 : {'fenetres_apprentissage': 391, 'fenetres_evaluation': 68} | moyenne -77.1858 dB
+Phase 2 : {'fenetres_apprentissage': 459, 'fenetres_evaluation': 0} | moyenne -77.3641 dB
+Loader externe : 85 fenêtres
+Tous les contrôles N3 sont passés.
+---------- [19] 3.5 s
+
+========== [20] # N4 — Phase 1 B2 : sélection du nombre optimal d'époques E* sur la validation interne
+A–E : règle d'arrêt, boucle (6 scénarios), historique, données de phase 1 (5 plis), modèle neuf — entraînement factice, aucun entraînement réel.
+Tous les contrôles N4 sont passés.
+---------- [20] 11.4 s
+
+========== [21] # N5 — Phase 2 B2 : réentraînement sur tout l'apprentissage externe pendant exactement E*
+1–14 : E* de N4, données et stats de phase 2, modèle neuf, E* époques exactes, loader externe après entraînement, évaluation unique, cohérence, séparation, sauvegarde — entraînement factice, sauvegarde en dossier temporaire supprimé.
+Tous les contrôles N5 sont passés.
+---------- [21] 7.3 s
+
+========== [22] # N6 — Orchestration B2 des 5 plis externes (reprise sûre) et consolidation des résultats
+Tests N6 (simulés, test_rapide, e_max 15 / patience 4) : interruption et reprise, relance sans recalcul, E* cohérents, prédictions uniques et complètes, métriques recalculées, détection des erreurs, arrêt avant calcul si pli invalide, refus d'écrasement — dossier temporaire supprimé.
+Tous les contrôles N6 sont passés.
+---------- [22] 16.3 s
+
+========== [23] # Ancien lancement B2 (N4 → N5 → N6 : E* par validation interne) — REMPLACÉ le 2026-12-01
+Ancien protocole B2 non lancé (remplacé par N7).
+---------- [23] 0.0 s
+
+========== [24] # N7 — Baseline MobileNetV2 à époques fixes (référence pour la compression et la distillat
+N7 prête : {'nom': 'B2_baseline_E10_cosinus', 'dossier': 'resultats/B2_mobilenetv2', 'graine': 42, 'epoques': 10, 'taux_apprentissage': 0.001, 'taux_final': 0.0, 'planificateur': 'cosinus_par_lot', 'selection': 'aucune (poids de la derniere epoque)', 'taille_lot': 16, 'taille_lot_stats': 64, 'seuil': 0.5, 'poids_classes': 'C_un_enregistrement_une_contribution'}
+---------- [24] 0.0 s
+
+========== [25] # N8 — Empreinte de la baseline : paramètres, taille FP32, MACs/FLOPs, latence CPU (batch 
+N8 prête.
+---------- [25] 0.0 s
+
+[arrêt des cellules préparatoires] # Lancement baseline B2 (N7 puis N8) — À EXÉCUTER MANUELLEMENT (≈ 2 h 30 sur Quadro T1000)
+État initial des plis : {0: 'absent', 1: 'absent', 2: 'absent', 3: 'absent', 4: 'absent'}
+Lot 200/1397 — perte : 0.5985 — temps : 20 s
+Lot 400/1397 — perte : 0.5031 — temps : 41 s
+Lot 600/1397 — perte : 0.4655 — temps : 61 s
+Lot 800/1397 — perte : 0.4278 — temps : 81 s
+Lot 1000/1397 — perte : 0.4003 — temps : 101 s
+Lot 1200/1397 — perte : 0.3818 — temps : 121 s
+Lot 1397/1397 — perte : 0.3695 — temps : 141 s
+Pli 0 — époque 1/10 — perte 0.3695 — lr 1.00e-03 → 9.76e-04
+Lot 200/1397 — perte : 0.3594 — temps : 20 s
+Lot 400/1397 — perte : 0.3211 — temps : 40 s
+Lot 600/1397 — perte : 0.3010 — temps : 61 s
+Lot 800/1397 — perte : 0.2924 — temps : 81 s
+Lot 1000/1397 — perte : 0.2906 — temps : 101 s
+Lot 1200/1397 — perte : 0.2927 — temps : 121 s
+Lot 1397/1397 — perte : 0.2923 — temps : 141 s
+Pli 0 — époque 2/10 — perte 0.2923 — lr 9.76e-04 → 9.05e-04
+Lot 200/1397 — perte : 0.2587 — temps : 20 s
+Lot 400/1397 — perte : 0.2730 — temps : 40 s
+Lot 600/1397 — perte : 0.2587 — temps : 61 s
+Lot 800/1397 — perte : 0.2550 — temps : 81 s
+Lot 1000/1397 — perte : 0.2516 — temps : 101 s
+Lot 1200/1397 — perte : 0.2515 — temps : 121 s
+Lot 1397/1397 — perte : 0.2491 — temps : 141 s
+Pli 0 — époque 3/10 — perte 0.2491 — lr 9.05e-04 → 7.94e-04
+Lot 200/1397 — perte : 0.2227 — temps : 20 s
+Lot 400/1397 — perte : 0.2336 — temps : 40 s
+Lot 600/1397 — perte : 0.2379 — temps : 61 s
+Lot 800/1397 — perte : 0.2340 — temps : 81 s
+Lot 1000/1397 — perte : 0.2317 — temps : 101 s
+Lot 1200/1397 — perte : 0.2375 — temps : 121 s
+Lot 1397/1397 — perte : 0.2362 — temps : 141 s
+Pli 0 — époque 4/10 — perte 0.2362 — lr 7.94e-04 → 6.55e-04
+Lot 200/1397 — perte : 0.2069 — temps : 20 s
+Lot 400/1397 — perte : 0.2104 — temps : 40 s
+Lot 600/1397 — perte : 0.2138 — temps : 61 s
+Lot 800/1397 — perte : 0.2078 — temps : 81 s
+Lot 1000/1397 — perte : 0.2080 — temps : 101 s
+Lot 1200/1397 — perte : 0.2108 — temps : 121 s
+Lot 1397/1397 — perte : 0.2117 — temps : 141 s
+Pli 0 — époque 5/10 — perte 0.2117 — lr 6.55e-04 → 5.00e-04
+Lot 200/1397 — perte : 0.1774 — temps : 20 s
+Lot 400/1397 — perte : 0.1754 — temps : 40 s
+Lot 600/1397 — perte : 0.1835 — temps : 61 s
+Lot 800/1397 — perte : 0.1830 — temps : 81 s
+Lot 1000/1397 — perte : 0.1774 — temps : 101 s
+Lot 1200/1397 — perte : 0.1715 — temps : 121 s
+Lot 1397/1397 — perte : 0.1719 — temps : 141 s
+Pli 0 — époque 6/10 — perte 0.1719 — lr 5.00e-04 → 3.45e-04
+Lot 200/1397 — perte : 0.1483 — temps : 20 s
+Lot 400/1397 — perte : 0.1440 — temps : 40 s
+Lot 600/1397 — perte : 0.1416 — temps : 61 s
+Lot 800/1397 — perte : 0.1427 — temps : 81 s
+Lot 1000/1397 — perte : 0.1459 — temps : 101 s
+Lot 1200/1397 — perte : 0.1422 — temps : 121 s
+Lot 1397/1397 — perte : 0.1421 — temps : 141 s
+Pli 0 — époque 7/10 — perte 0.1421 — lr 3.45e-04 → 2.06e-04
+Lot 200/1397 — perte : 0.1097 — temps : 20 s
+Lot 400/1397 — perte : 0.1104 — temps : 40 s
+Lot 600/1397 — perte : 0.1121 — temps : 61 s
+Lot 800/1397 — perte : 0.1101 — temps : 81 s
+Lot 1000/1397 — perte : 0.1057 — temps : 101 s
+Lot 1200/1397 — perte : 0.1027 — temps : 121 s
+Lot 1397/1397 — perte : 0.1009 — temps : 141 s
+Pli 0 — époque 8/10 — perte 0.1009 — lr 2.06e-04 → 9.55e-05
+Lot 200/1397 — perte : 0.0762 — temps : 20 s
+Lot 400/1397 — perte : 0.0760 — temps : 40 s
+Lot 600/1397 — perte : 0.0773 — temps : 61 s
+Lot 800/1397 — perte : 0.0747 — temps : 81 s
+Lot 1000/1397 — perte : 0.0742 — temps : 101 s
+Lot 1200/1397 — perte : 0.0724 — temps : 121 s
+Lot 1397/1397 — perte : 0.0707 — temps : 141 s
+Pli 0 — époque 9/10 — perte 0.0707 — lr 9.55e-05 → 2.45e-05
+Lot 200/1397 — perte : 0.0590 — temps : 20 s
+Lot 400/1397 — perte : 0.0648 — temps : 40 s
+Lot 600/1397 — perte : 0.0637 — temps : 61 s
+Lot 800/1397 — perte : 0.0625 — temps : 81 s
+Lot 1000/1397 — perte : 0.0603 — temps : 101 s
+Lot 1200/1397 — perte : 0.0612 — temps : 121 s
+Lot 1397/1397 — perte : 0.0616 — temps : 141 s
+Pli 0 — époque 10/10 — perte 0.0616 — lr 2.45e-05 → 0.00e+00
+Pli 0 sauvegardé : macc=0.8416, sensibilite=0.7744, specificite=0.9087, f1=0.7279, roc_auc=0.9483, accuracy=0.8812, precision=0.6867
+Lot 200/1382 — perte : 0.6165 — temps : 20 s
+Lot 400/1382 — perte : 0.5285 — temps : 40 s
+Lot 600/1382 — perte : 0.5038 — temps : 61 s
+Lot 800/1382 — perte : 0.4810 — temps : 81 s
+Lot 1000/1382 — perte : 0.4700 — temps : 101 s
+Lot 1200/1382 — perte : 0.4514 — temps : 121 s
+Lot 1382/1382 — perte : 0.4388 — temps : 140 s
+Pli 1 — époque 1/10 — perte 0.4388 — lr 1.00e-03 → 9.76e-04
+Lot 200/1382 — perte : 0.3134 — temps : 20 s
+Lot 400/1382 — perte : 0.3040 — temps : 40 s
+Lot 600/1382 — perte : 0.3009 — temps : 61 s
+Lot 800/1382 — perte : 0.2911 — temps : 81 s
+Lot 1000/1382 — perte : 0.2892 — temps : 101 s
+Lot 1200/1382 — perte : 0.2886 — temps : 121 s
+Lot 1382/1382 — perte : 0.2859 — temps : 140 s
+Pli 1 — époque 2/10 — perte 0.2859 — lr 9.76e-04 → 9.05e-04
+Lot 200/1382 — perte : 0.2664 — temps : 20 s
+Lot 400/1382 — perte : 0.2636 — temps : 40 s
+Lot 600/1382 — perte : 0.2687 — temps : 61 s
+Lot 800/1382 — perte : 0.2606 — temps : 81 s
+Lot 1000/1382 — perte : 0.2605 — temps : 101 s
+Lot 1200/1382 — perte : 0.2641 — temps : 121 s
+Lot 1382/1382 — perte : 0.2663 — temps : 140 s
+Pli 1 — époque 3/10 — perte 0.2663 — lr 9.05e-04 → 7.94e-04
+Lot 200/1382 — perte : 0.2649 — temps : 20 s
+Lot 400/1382 — perte : 0.2685 — temps : 40 s
+Lot 600/1382 — perte : 0.2743 — temps : 61 s
+Lot 800/1382 — perte : 0.2659 — temps : 81 s
+Lot 1000/1382 — perte : 0.2614 — temps : 101 s
+Lot 1200/1382 — perte : 0.2614 — temps : 121 s
+Lot 1382/1382 — perte : 0.2549 — temps : 140 s
+Pli 1 — époque 4/10 — perte 0.2549 — lr 7.94e-04 → 6.55e-04
+Lot 200/1382 — perte : 0.2194 — temps : 20 s
+Lot 400/1382 — perte : 0.2248 — temps : 40 s
+Lot 600/1382 — perte : 0.2156 — temps : 61 s
+Lot 800/1382 — perte : 0.2179 — temps : 81 s
+Lot 1000/1382 — perte : 0.2143 — temps : 101 s
+Lot 1200/1382 — perte : 0.2141 — temps : 121 s
+Lot 1382/1382 — perte : 0.2100 — temps : 140 s
+Pli 1 — époque 5/10 — perte 0.2100 — lr 6.55e-04 → 5.00e-04
+Lot 200/1382 — perte : 0.1808 — temps : 20 s
+Lot 400/1382 — perte : 0.1900 — temps : 40 s
+Lot 600/1382 — perte : 0.1897 — temps : 61 s
+Lot 800/1382 — perte : 0.1922 — temps : 81 s
+Lot 1000/1382 — perte : 0.1879 — temps : 101 s
+Lot 1200/1382 — perte : 0.1846 — temps : 121 s
+Lot 1382/1382 — perte : 0.1857 — temps : 140 s
+Pli 1 — époque 6/10 — perte 0.1857 — lr 5.00e-04 → 3.45e-04
+Lot 200/1382 — perte : 0.1718 — temps : 20 s
+Lot 400/1382 — perte : 0.1566 — temps : 40 s
+Lot 600/1382 — perte : 0.1553 — temps : 61 s
+Lot 800/1382 — perte : 0.1536 — temps : 81 s
+Lot 1000/1382 — perte : 0.1478 — temps : 101 s
+Lot 1200/1382 — perte : 0.1444 — temps : 121 s
+Lot 1382/1382 — perte : 0.1441 — temps : 140 s
+Pli 1 — époque 7/10 — perte 0.1441 — lr 3.45e-04 → 2.06e-04
+Lot 200/1382 — perte : 0.1051 — temps : 20 s
+Lot 400/1382 — perte : 0.1079 — temps : 40 s
+Lot 600/1382 — perte : 0.1089 — temps : 61 s
+Lot 800/1382 — perte : 0.1096 — temps : 81 s
+Lot 1000/1382 — perte : 0.1084 — temps : 101 s
+Lot 1200/1382 — perte : 0.1047 — temps : 121 s
+Lot 1382/1382 — perte : 0.1033 — temps : 140 s
+Pli 1 — époque 8/10 — perte 0.1033 — lr 2.06e-04 → 9.55e-05
+Lot 200/1382 — perte : 0.0794 — temps : 20 s
+Lot 400/1382 — perte : 0.0754 — temps : 40 s
+Lot 600/1382 — perte : 0.0721 — temps : 60 s
+Lot 800/1382 — perte : 0.0739 — temps : 81 s
+Lot 1000/1382 — perte : 0.0752 — temps : 101 s
+Lot 1200/1382 — perte : 0.0756 — temps : 121 s
+Lot 1382/1382 — perte : 0.0741 — temps : 139 s
+Pli 1 — époque 9/10 — perte 0.0741 — lr 9.55e-05 → 2.45e-05
+Lot 200/1382 — perte : 0.0624 — temps : 20 s
+Lot 400/1382 — perte : 0.0659 — temps : 40 s
+Lot 600/1382 — perte : 0.0657 — temps : 61 s
+Lot 800/1382 — perte : 0.0649 — temps : 81 s
+Lot 1000/1382 — perte : 0.0625 — temps : 101 s
+Lot 1200/1382 — perte : 0.0625 — temps : 121 s
+Lot 1382/1382 — perte : 0.0635 — temps : 140 s
+Pli 1 — époque 10/10 — perte 0.0635 — lr 2.45e-05 → 0.00e+00
+Pli 1 sauvegardé : macc=0.8969, sensibilite=0.8346, specificite=0.9592, f1=0.8377, roc_auc=0.9724, accuracy=0.9336, precision=0.8409
+Lot 200/1378 — perte : 0.5657 — temps : 20 s
+Lot 400/1378 — perte : 0.5126 — temps : 40 s
+Lot 600/1378 — perte : 0.4870 — temps : 61 s
+Lot 800/1378 — perte : 0.4534 — temps : 81 s
+Lot 1000/1378 — perte : 0.4403 — temps : 101 s
+Lot 1200/1378 — perte : 0.4241 — temps : 121 s
+Lot 1378/1378 — perte : 0.4094 — temps : 139 s
+Pli 2 — époque 1/10 — perte 0.4094 — lr 1.00e-03 → 9.76e-04
+Lot 200/1378 — perte : 0.3392 — temps : 20 s
+Lot 400/1378 — perte : 0.3163 — temps : 40 s
+Lot 600/1378 — perte : 0.3159 — temps : 61 s
+Lot 800/1378 — perte : 0.3098 — temps : 81 s
+Lot 1000/1378 — perte : 0.3059 — temps : 101 s
+Lot 1200/1378 — perte : 0.3008 — temps : 121 s
+Lot 1378/1378 — perte : 0.2976 — temps : 139 s
+Pli 2 — époque 2/10 — perte 0.2976 — lr 9.76e-04 → 9.05e-04
+Lot 200/1378 — perte : 0.2678 — temps : 20 s
+Lot 400/1378 — perte : 0.2848 — temps : 40 s
+Lot 600/1378 — perte : 0.2773 — temps : 61 s
+Lot 800/1378 — perte : 0.2883 — temps : 81 s
+Lot 1000/1378 — perte : 0.2909 — temps : 101 s
+Lot 1200/1378 — perte : 0.2884 — temps : 121 s
+Lot 1378/1378 — perte : 0.2833 — temps : 139 s
+Pli 2 — époque 3/10 — perte 0.2833 — lr 9.05e-04 → 7.94e-04
+Lot 200/1378 — perte : 0.2639 — temps : 20 s
+Lot 400/1378 — perte : 0.2533 — temps : 40 s
+Lot 600/1378 — perte : 0.2544 — temps : 61 s
+Lot 800/1378 — perte : 0.2475 — temps : 81 s
+Lot 1000/1378 — perte : 0.2460 — temps : 101 s
+Lot 1200/1378 — perte : 0.2461 — temps : 121 s
+Lot 1378/1378 — perte : 0.2443 — temps : 139 s
+Pli 2 — époque 4/10 — perte 0.2443 — lr 7.94e-04 → 6.55e-04
+Lot 200/1378 — perte : 0.2643 — temps : 20 s
+Lot 400/1378 — perte : 0.2336 — temps : 40 s
+Lot 600/1378 — perte : 0.2173 — temps : 61 s
+Lot 800/1378 — perte : 0.2156 — temps : 81 s
+Lot 1000/1378 — perte : 0.2191 — temps : 101 s
+Lot 1200/1378 — perte : 0.2198 — temps : 121 s
+Lot 1378/1378 — perte : 0.2229 — temps : 139 s
+Pli 2 — époque 5/10 — perte 0.2229 — lr 6.55e-04 → 5.00e-04
+Lot 200/1378 — perte : 0.2263 — temps : 20 s
+Lot 400/1378 — perte : 0.2318 — temps : 40 s
+Lot 600/1378 — perte : 0.2245 — temps : 61 s
+Lot 800/1378 — perte : 0.2175 — temps : 81 s
+Lot 1000/1378 — perte : 0.2096 — temps : 101 s
+Lot 1200/1378 — perte : 0.2066 — temps : 121 s
+Lot 1378/1378 — perte : 0.2050 — temps : 139 s
+Pli 2 — époque 6/10 — perte 0.2050 — lr 5.00e-04 → 3.45e-04
+Lot 200/1378 — perte : 0.1811 — temps : 20 s
+Lot 400/1378 — perte : 0.1716 — temps : 40 s
+Lot 600/1378 — perte : 0.1699 — temps : 61 s
+Lot 800/1378 — perte : 0.1637 — temps : 81 s
+Lot 1000/1378 — perte : 0.1636 — temps : 101 s
+Lot 1200/1378 — perte : 0.1650 — temps : 121 s
+Lot 1378/1378 — perte : 0.1677 — temps : 139 s
+Pli 2 — époque 7/10 — perte 0.1677 — lr 3.45e-04 → 2.06e-04
+Lot 200/1378 — perte : 0.1294 — temps : 20 s
+Lot 400/1378 — perte : 0.1315 — temps : 40 s
+Lot 600/1378 — perte : 0.1280 — temps : 61 s
+Lot 800/1378 — perte : 0.1257 — temps : 81 s
+Lot 1000/1378 — perte : 0.1252 — temps : 101 s
+Lot 1200/1378 — perte : 0.1243 — temps : 121 s
+Lot 1378/1378 — perte : 0.1220 — temps : 139 s
+Pli 2 — époque 8/10 — perte 0.1220 — lr 2.06e-04 → 9.55e-05
+Lot 200/1378 — perte : 0.0929 — temps : 20 s
+Lot 400/1378 — perte : 0.0920 — temps : 40 s
+Lot 600/1378 — perte : 0.0900 — temps : 61 s
+Lot 800/1378 — perte : 0.0870 — temps : 81 s
+Lot 1000/1378 — perte : 0.0872 — temps : 101 s
+Lot 1200/1378 — perte : 0.0886 — temps : 121 s
+Lot 1378/1378 — perte : 0.0860 — temps : 139 s
+Pli 2 — époque 9/10 — perte 0.0860 — lr 9.55e-05 → 2.45e-05
+Lot 200/1378 — perte : 0.0759 — temps : 20 s
+Lot 400/1378 — perte : 0.0726 — temps : 40 s
+Lot 600/1378 — perte : 0.0713 — temps : 61 s
+Lot 800/1378 — perte : 0.0741 — temps : 81 s
+Lot 1000/1378 — perte : 0.0737 — temps : 101 s
+Lot 1200/1378 — perte : 0.0729 — temps : 121 s
+Lot 1378/1378 — perte : 0.0725 — temps : 139 s
+Pli 2 — époque 10/10 — perte 0.0725 — lr 2.45e-05 → 0.00e+00
+Pli 2 sauvegardé : macc=0.9014, sensibilite=0.8571, specificite=0.9456, f1=0.8291, roc_auc=0.9753, accuracy=0.9275, precision=0.8028
+Lot 200/1388 — perte : 0.6738 — temps : 20 s
+Lot 400/1388 — perte : 0.5405 — temps : 40 s
+Lot 600/1388 — perte : 0.4933 — temps : 61 s
+Lot 800/1388 — perte : 0.4531 — temps : 81 s
+Lot 1000/1388 — perte : 0.4220 — temps : 101 s
+Lot 1200/1388 — perte : 0.4039 — temps : 121 s
+Lot 1388/1388 — perte : 0.3945 — temps : 140 s
+Pli 3 — époque 1/10 — perte 0.3945 — lr 1.00e-03 → 9.76e-04
+Lot 200/1388 — perte : 0.3284 — temps : 20 s
+Lot 400/1388 — perte : 0.3153 — temps : 40 s
+Lot 600/1388 — perte : 0.3086 — temps : 61 s
+Lot 800/1388 — perte : 0.3040 — temps : 81 s
+Lot 1000/1388 — perte : 0.2921 — temps : 101 s
+Lot 1200/1388 — perte : 0.2932 — temps : 121 s
+Lot 1388/1388 — perte : 0.2997 — temps : 140 s
+Pli 3 — époque 2/10 — perte 0.2997 — lr 9.76e-04 → 9.05e-04
+Lot 200/1388 — perte : 0.3083 — temps : 20 s
+Lot 400/1388 — perte : 0.2893 — temps : 40 s
+Lot 600/1388 — perte : 0.2821 — temps : 60 s
+Lot 800/1388 — perte : 0.2747 — temps : 80 s
+Lot 1000/1388 — perte : 0.2783 — temps : 101 s
+Lot 1200/1388 — perte : 0.2739 — temps : 121 s
+Lot 1388/1388 — perte : 0.2778 — temps : 140 s
+Pli 3 — époque 3/10 — perte 0.2778 — lr 9.05e-04 → 7.94e-04
+Lot 200/1388 — perte : 0.2573 — temps : 20 s
+Lot 400/1388 — perte : 0.2530 — temps : 40 s
+Lot 600/1388 — perte : 0.2516 — temps : 61 s
+Lot 800/1388 — perte : 0.2633 — temps : 80 s
+Lot 1000/1388 — perte : 0.2782 — temps : 101 s
+Lot 1200/1388 — perte : 0.2795 — temps : 121 s
+Lot 1388/1388 — perte : 0.2736 — temps : 140 s
+Pli 3 — époque 4/10 — perte 0.2736 — lr 7.94e-04 → 6.55e-04
+Lot 200/1388 — perte : 0.2298 — temps : 20 s
+Lot 400/1388 — perte : 0.2544 — temps : 40 s
+Lot 600/1388 — perte : 0.2540 — temps : 61 s
+Lot 800/1388 — perte : 0.2490 — temps : 81 s
+Lot 1000/1388 — perte : 0.2502 — temps : 101 s
+Lot 1200/1388 — perte : 0.2464 — temps : 121 s
+Lot 1388/1388 — perte : 0.2426 — temps : 140 s
+Pli 3 — époque 5/10 — perte 0.2426 — lr 6.55e-04 → 5.00e-04
+Lot 200/1388 — perte : 0.2053 — temps : 20 s
+Lot 400/1388 — perte : 0.1954 — temps : 40 s
+Lot 600/1388 — perte : 0.2020 — temps : 61 s
+Lot 800/1388 — perte : 0.2058 — temps : 80 s
+Lot 1000/1388 — perte : 0.2030 — temps : 101 s
+Lot 1200/1388 — perte : 0.2017 — temps : 121 s
+Lot 1388/1388 — perte : 0.2013 — temps : 140 s
+Pli 3 — époque 6/10 — perte 0.2013 — lr 5.00e-04 → 3.45e-04
+Lot 200/1388 — perte : 0.1741 — temps : 20 s
+Lot 400/1388 — perte : 0.1697 — temps : 40 s
+Lot 600/1388 — perte : 0.1627 — temps : 60 s
+Lot 800/1388 — perte : 0.1599 — temps : 81 s
+Lot 1000/1388 — perte : 0.1587 — temps : 101 s
+Lot 1200/1388 — perte : 0.1595 — temps : 121 s
+Lot 1388/1388 — perte : 0.1584 — temps : 140 s
+Pli 3 — époque 7/10 — perte 0.1584 — lr 3.45e-04 → 2.06e-04
+Lot 200/1388 — perte : 0.1262 — temps : 20 s
+Lot 400/1388 — perte : 0.1220 — temps : 40 s
+Lot 600/1388 — perte : 0.1165 — temps : 60 s
+Lot 800/1388 — perte : 0.1153 — temps : 80 s
+Lot 1000/1388 — perte : 0.1130 — temps : 101 s
+Lot 1200/1388 — perte : 0.1129 — temps : 121 s
+Lot 1388/1388 — perte : 0.1126 — temps : 139 s
+Pli 3 — époque 8/10 — perte 0.1126 — lr 2.06e-04 → 9.55e-05
+Lot 200/1388 — perte : 0.0886 — temps : 20 s
+Lot 400/1388 — perte : 0.0928 — temps : 40 s
+Lot 600/1388 — perte : 0.0887 — temps : 61 s
+Lot 800/1388 — perte : 0.0889 — temps : 81 s
+Lot 1000/1388 — perte : 0.0874 — temps : 101 s
+Lot 1200/1388 — perte : 0.0859 — temps : 121 s
+Lot 1388/1388 — perte : 0.0844 — temps : 140 s
+Pli 3 — époque 9/10 — perte 0.0844 — lr 9.55e-05 → 2.45e-05
+Lot 200/1388 — perte : 0.0712 — temps : 20 s
+Lot 400/1388 — perte : 0.0700 — temps : 40 s
+Lot 600/1388 — perte : 0.0708 — temps : 61 s
+Lot 800/1388 — perte : 0.0703 — temps : 81 s
+Lot 1000/1388 — perte : 0.0704 — temps : 101 s
+Lot 1200/1388 — perte : 0.0693 — temps : 121 s
+Lot 1388/1388 — perte : 0.0694 — temps : 140 s
+Pli 3 — époque 10/10 — perte 0.0694 — lr 2.45e-05 → 0.00e+00
+Pli 3 sauvegardé : macc=0.8954, sensibilite=0.8647, specificite=0.9262, f1=0.8042, roc_auc=0.9674, accuracy=0.9136, precision=0.7516
+Lot 200/1379 — perte : 0.5827 — temps : 20 s
+Lot 400/1379 — perte : 0.4934 — temps : 40 s
+Lot 600/1379 — perte : 0.4549 — temps : 61 s
+Lot 800/1379 — perte : 0.4269 — temps : 81 s
+Lot 1000/1379 — perte : 0.4129 — temps : 101 s
+Lot 1200/1379 — perte : 0.4014 — temps : 121 s
+Lot 1379/1379 — perte : 0.3886 — temps : 139 s
+Pli 4 — époque 1/10 — perte 0.3886 — lr 1.00e-03 → 9.76e-04
+Lot 200/1379 — perte : 0.3325 — temps : 20 s
+Lot 400/1379 — perte : 0.3195 — temps : 40 s
+Lot 600/1379 — perte : 0.3106 — temps : 61 s
+Lot 800/1379 — perte : 0.2966 — temps : 81 s
+Lot 1000/1379 — perte : 0.2855 — temps : 101 s
+Lot 1200/1379 — perte : 0.2838 — temps : 121 s
+Lot 1379/1379 — perte : 0.2818 — temps : 139 s
+Pli 4 — époque 2/10 — perte 0.2818 — lr 9.76e-04 → 9.05e-04
+Lot 200/1379 — perte : 0.2682 — temps : 20 s
+Lot 400/1379 — perte : 0.2734 — temps : 40 s
+Lot 600/1379 — perte : 0.2833 — temps : 61 s
+Lot 800/1379 — perte : 0.2837 — temps : 81 s
+Lot 1000/1379 — perte : 0.2805 — temps : 101 s
+Lot 1200/1379 — perte : 0.2797 — temps : 121 s
+Lot 1379/1379 — perte : 0.2732 — temps : 139 s
+Pli 4 — époque 3/10 — perte 0.2732 — lr 9.05e-04 → 7.94e-04
+Lot 200/1379 — perte : 0.2469 — temps : 20 s
+Lot 400/1379 — perte : 0.2601 — temps : 40 s
+Lot 600/1379 — perte : 0.2577 — temps : 61 s
+Lot 800/1379 — perte : 0.2520 — temps : 81 s
+Lot 1000/1379 — perte : 0.2534 — temps : 101 s
+Lot 1200/1379 — perte : 0.2518 — temps : 121 s
+Lot 1379/1379 — perte : 0.2489 — temps : 139 s
+Pli 4 — époque 4/10 — perte 0.2489 — lr 7.94e-04 → 6.55e-04
+Lot 200/1379 — perte : 0.2267 — temps : 20 s
+Lot 400/1379 — perte : 0.2241 — temps : 40 s
+Lot 600/1379 — perte : 0.2251 — temps : 61 s
+Lot 800/1379 — perte : 0.2215 — temps : 81 s
+Lot 1000/1379 — perte : 0.2222 — temps : 101 s
+Lot 1200/1379 — perte : 0.2243 — temps : 121 s
+Lot 1379/1379 — perte : 0.2221 — temps : 139 s
+Pli 4 — époque 5/10 — perte 0.2221 — lr 6.55e-04 → 5.00e-04
+Lot 200/1379 — perte : 0.1962 — temps : 20 s
+Lot 400/1379 — perte : 0.2000 — temps : 40 s
+Lot 600/1379 — perte : 0.2098 — temps : 61 s
+Lot 800/1379 — perte : 0.2057 — temps : 81 s
+Lot 1000/1379 — perte : 0.2064 — temps : 101 s
+Lot 1200/1379 — perte : 0.2060 — temps : 121 s
+Lot 1379/1379 — perte : 0.2039 — temps : 139 s
+Pli 4 — époque 6/10 — perte 0.2039 — lr 5.00e-04 → 3.45e-04
+Lot 200/1379 — perte : 0.1616 — temps : 20 s
+Lot 400/1379 — perte : 0.1659 — temps : 40 s
+Lot 600/1379 — perte : 0.1685 — temps : 61 s
+Lot 800/1379 — perte : 0.1737 — temps : 81 s
+Lot 1000/1379 — perte : 0.1712 — temps : 101 s
+Lot 1200/1379 — perte : 0.1690 — temps : 121 s
+Lot 1379/1379 — perte : 0.1661 — temps : 139 s
+Pli 4 — époque 7/10 — perte 0.1661 — lr 3.45e-04 → 2.06e-04
+Lot 200/1379 — perte : 0.1588 — temps : 20 s
+Lot 400/1379 — perte : 0.1504 — temps : 40 s
+Lot 600/1379 — perte : 0.1441 — temps : 61 s
+Lot 800/1379 — perte : 0.1410 — temps : 81 s
+Lot 1000/1379 — perte : 0.1420 — temps : 101 s
+Lot 1200/1379 — perte : 0.1390 — temps : 121 s
+Lot 1379/1379 — perte : 0.1385 — temps : 139 s
+Pli 4 — époque 8/10 — perte 0.1385 — lr 2.06e-04 → 9.55e-05
+Lot 200/1379 — perte : 0.1087 — temps : 20 s
+Lot 400/1379 — perte : 0.1114 — temps : 40 s
+Lot 600/1379 — perte : 0.1029 — temps : 61 s
+Lot 800/1379 — perte : 0.1002 — temps : 81 s
+Lot 1000/1379 — perte : 0.1021 — temps : 101 s
+Lot 1200/1379 — perte : 0.1021 — temps : 121 s
+Lot 1379/1379 — perte : 0.1005 — temps : 140 s
+Pli 4 — époque 9/10 — perte 0.1005 — lr 9.55e-05 → 2.45e-05
+Lot 200/1379 — perte : 0.0924 — temps : 20 s
+Lot 400/1379 — perte : 0.0860 — temps : 40 s
+Lot 600/1379 — perte : 0.0830 — temps : 61 s
+Lot 800/1379 — perte : 0.0828 — temps : 81 s
+Lot 1000/1379 — perte : 0.0812 — temps : 101 s
+Lot 1200/1379 — perte : 0.0834 — temps : 121 s
+Lot 1379/1379 — perte : 0.0823 — temps : 139 s
+Pli 4 — époque 10/10 — perte 0.0823 — lr 2.45e-05 → 0.00e+00
+Pli 4 sauvegardé : macc=0.9227, sensibilite=0.9173, specificite=0.9282, f1=0.8356, roc_auc=0.9717, accuracy=0.9259, precision=0.7673
+        ligne      macc  ...  ecart_type_db  duree_entrainement_sec
+0       pli_0  0.841587  ...      17.541933             1412.545305
+1       pli_1  0.896905  ...      17.503261             1396.798724
+2       pli_2  0.901387  ...      17.433016             1393.939202
+3       pli_3  0.895438  ...      17.590135             1399.508497
+4       pli_4  0.922724  ...      17.421927             1394.291687
+5     moyenne  0.891608  ...            NaN                     NaN
+6  ecart_type  0.030036  ...            NaN                     NaN
+7    regroupe  0.891608  ...            NaN                     NaN
+
+[8 rows x 18 columns]
+⚠️ Écart MACs thop / flop_counter = 8.5 % (> 5 %) ; conv + linear : 0.00 % ; BatchNorm thop = 11,370,048
+{
+  "protocole": "B2_baseline_E10_cosinus",
+  "modele_reference": "resultats/B2_mobilenetv2/pli_0/modele.pt",
+  "parametres": 2225858,
+  "parametres_thop": 2225858,
+  "valeurs_state_dict": 2260022,
+  "taille_fichier_fp32_octets": 9129739,
+  "taille_fichier_fp32_mio": 8.70679759979248,
+  "taille_theorique_parametres_fp32_octets": 8903432,
+  "entree": [
+    1,
+    1,
+    129,
+    153
+  ],
+  "cnn": {
+    "macs_thop": 144545872.0,
+    "macs_torch_flop_counter": 133175824.0,
+    "flops_torch_flop_counter": 266351648.0,
+    "ecart_relatif_macs": 0.085376216632232,
+    "ecart_superieur_5_pourcent": true,
+    "macs_thop_conv_linear": 133175824.0,
+    "macs_thop_batchnorm": 11370048.0,
+    "ecart_relatif_conv_linear": 0.0,
+    "note": "torch.utils.flop_counter ne compte que conv/linear (FLOPs = 2 × MACs). thop compte en plus BatchNorm (2 op./élément) ; sur conv + linear les deux outils concordent. Les BatchNorm sont fusionnables dans les convolutions au déploiement : la référence retenue est macs_torch_flop_counter."
+  },
+  "stft_analytique": {
+    "trames": 153,
+    "bins": 129,
+    "flops_par_trame": 5763.0,
+    "flops": 881739.0,
+    "log10_par_valeur": 19737,
+    "formule": "trames × (N fenêtrage + 2,5·N·log2 N FFT réelle + 3·bins puissance), N = 256"
+  },
+  "part_stft_flops_totaux": 0.0032995091290745045,
+  "latence_cpu_batch1": {
+    "threads_1": {
+      "stft": {
+        "mediane_ms": 0.6980740000000001,
+        "p10_ms": 0.6902159999999999,
+        "p90_ms": 0.7039860000000001,
+        "min_ms": 0.688003,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "modele": {
+        "mediane_ms": 15.390162499999999,
+        "p10_ms": 14.4668952,
+        "p90_ms": 17.1610975,
+        "min_ms": 14.047571,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_complete": {
+        "mediane_ms": 15.8536215,
+        "p10_ms": 15.110083399999999,
+        "p90_ms": 16.337040400000006,
+        "min_ms": 15.045063,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_par_enregistrement_moyen_ms": 135.47996052222223,
+      "part_stft_chaine": 0.04403246286660749
+    },
+    "threads_12": {
+      "stft": {
+        "mediane_ms": 0.7044710000000001,
+        "p10_ms": 0.6960282,
+        "p90_ms": 0.7665723,
+        "min_ms": 0.694749,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "modele": {
+        "mediane_ms": 20.72444,
+        "p10_ms": 16.8988156,
+        "p90_ms": 36.013497300000004,
+        "min_ms": 16.010133,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_complete": {
+        "mediane_ms": 21.170638500000003,
+        "p10_ms": 17.8094042,
+        "p90_ms": 24.0032247,
+        "min_ms": 17.073423,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_par_enregistrement_moyen_ms": 180.91748110740744,
+      "part_stft_chaine": 0.03327585041896587
+    }
+  },
+  "fenetres_par_enregistrement_moyen": 8.54567901234568,
+  "materiel": {
+    "cpu": "Intel(R) Core(TM) i7-10850H CPU @ 2.70GHz",
+    "coeurs_logiques": 12,
+    "torch": "2.14.1+cu130",
+    "python": "3.14.6"
+  },
+  "date_utc": "2026-12-01T22:56:26.849959+00:00"
+}

@@ -1,0 +1,102 @@
+{
+  "protocole": "B2_baseline_E10_cosinus",
+  "modele_reference": "resultats/B2_mobilenetv2/pli_0/modele.pt",
+  "parametres": 2225858,
+  "parametres_thop": 2225858,
+  "valeurs_state_dict": 2260022,
+  "taille_fichier_fp32_octets": 9129739,
+  "taille_fichier_fp32_mio": 8.70679759979248,
+  "taille_theorique_parametres_fp32_octets": 8903432,
+  "entree": [
+    1,
+    1,
+    129,
+    153
+  ],
+  "cnn": {
+    "macs_thop": 144545872.0,
+    "macs_torch_flop_counter": 133175824.0,
+    "flops_torch_flop_counter": 266351648.0,
+    "ecart_relatif_macs": 0.085376216632232,
+    "ecart_superieur_5_pourcent": true,
+    "macs_thop_conv_linear": 133175824.0,
+    "macs_thop_batchnorm": 11370048.0,
+    "ecart_relatif_conv_linear": 0.0,
+    "note": "torch.utils.flop_counter ne compte que conv/linear (FLOPs = 2 × MACs). thop compte en plus BatchNorm (2 op./élément) ; sur conv + linear les deux outils concordent. Les BatchNorm sont fusionnables dans les convolutions au déploiement : la référence retenue est macs_torch_flop_counter."
+  },
+  "stft_analytique": {
+    "trames": 153,
+    "bins": 129,
+    "flops_par_trame": 5763.0,
+    "flops": 881739.0,
+    "log10_par_valeur": 19737,
+    "formule": "trames × (N fenêtrage + 2,5·N·log2 N FFT réelle + 3·bins puissance), N = 256"
+  },
+  "part_stft_flops_totaux": 0.0032995091290745045,
+  "latence_cpu_batch1": {
+    "threads_1": {
+      "stft": {
+        "mediane_ms": 0.6980740000000001,
+        "p10_ms": 0.6902159999999999,
+        "p90_ms": 0.7039860000000001,
+        "min_ms": 0.688003,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "modele": {
+        "mediane_ms": 15.390162499999999,
+        "p10_ms": 14.4668952,
+        "p90_ms": 17.1610975,
+        "min_ms": 14.047571,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_complete": {
+        "mediane_ms": 15.8536215,
+        "p10_ms": 15.110083399999999,
+        "p90_ms": 16.337040400000006,
+        "min_ms": 15.045063,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_par_enregistrement_moyen_ms": 135.47996052222223,
+      "part_stft_chaine": 0.04403246286660749
+    },
+    "threads_12": {
+      "stft": {
+        "mediane_ms": 0.7044710000000001,
+        "p10_ms": 0.6960282,
+        "p90_ms": 0.7665723,
+        "min_ms": 0.694749,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "modele": {
+        "mediane_ms": 20.72444,
+        "p10_ms": 16.8988156,
+        "p90_ms": 36.013497300000004,
+        "min_ms": 16.010133,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_complete": {
+        "mediane_ms": 21.170638500000003,
+        "p10_ms": 17.8094042,
+        "p90_ms": 24.0032247,
+        "min_ms": 17.073423,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_par_enregistrement_moyen_ms": 180.91748110740744,
+      "part_stft_chaine": 0.03327585041896587
+    }
+  },
+  "fenetres_par_enregistrement_moyen": 8.54567901234568,
+  "materiel": {
+    "cpu": "Intel(R) Core(TM) i7-10850H CPU @ 2.70GHz",
+    "coeurs_logiques": 12,
+    "torch": "2.14.1+cu130",
+    "python": "3.14.6"
+  },
+  "date_utc": "2026-12-01T22:56:26.849959+00:00"
+}
