@@ -83,6 +83,7 @@ Les résultats détaillés sont dans `resultats/C1_ptq_int8/` (`resume.csv`, `co
 |---|---|
 | `opti_cardial.ipynb` | Audit des données, plis sans fuite, fenêtres, STFT, briques d'entraînement, baseline (N7), empreinte (N8) et quantification INT8 (N9) |
 | `scripts/diagnostic_doublons.py` | Diagnostic des doublons et des recouvrements ; `--ecrire` génère `metadonnees/` |
+| `tests/test_pipeline.py` | Tests `pytest` : intégrité des plis et des recouvrements, fenêtres, configurations, briques d'entraînement (`DatasetPCG`, statistiques, loaders, modèle, poids C). Depuis `stft_cnn2d/` : `python -m pytest tests/ -q` |
 | `scripts/executer_notebook.py` | Exécute les cellules du notebook hors Jupyter : `test <dossier>` (mini-pli) ou `reel` |
 | `metadonnees/` | Tables de recouvrements partiels (traçabilité des groupes) |
 | `resultats/B2_mobilenetv2/` | Baseline par pli (`metriques.json`, `predictions.csv`, `historique.csv`, `courbes.png`), `resume.csv`, `predictions_hors_echantillon.csv`, `decoupages.csv`, `empreinte.json` |
