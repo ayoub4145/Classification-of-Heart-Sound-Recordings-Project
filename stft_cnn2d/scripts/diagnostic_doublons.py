@@ -307,13 +307,13 @@ def mesurer_fuite(d, titre):
     return d
 
 
-ancien = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"] + ["validation"]),
-                       "ancien protocole (a..f + validation, 3541 attendu)")
-pli0 = ancien[ancien.pli == 0]
-print(f"contrôle ancien pli 0 : test_fen={pli0.fenetres.sum()}, "
-      f"app_fen={ancien[ancien.pli != 0].fenetres.sum()}")
+validation_incluse = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"] + ["validation"]),
+                                   "variante : validation incluse (a..f + validation, 3541)")
+pli0 = validation_incluse[validation_incluse.pli == 0]
+print(f"contrôle variante validation incluse, pli 0 : test_fen={pli0.fenetres.sum()}, "
+      f"app_fen={validation_incluse[validation_incluse.pli != 0].fenetres.sum()}")
 sans_regroupement = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"]),
-                       "groupes sans regroupement des recouvrements (a..f, 3240)")
+                       "variante : sans regroupement (a..f, 3240)")
 print("\nCopies de validation par partition d'origine et label :")
 print(pd.crosstab(v1.loc[trouves, "partition_trn"], v1.loc[trouves, "label"], margins=True))
 

@@ -13,5 +13,3 @@ __pycache__/
 *.pyc
 # Journaux d'exécution
 *.log
-# Résultats de l'ancien protocole B2 (plis avec recouvrements, à ne pas citer)
-stft_cnn2d/resultats/B2_mobilenetv2_obsolete/

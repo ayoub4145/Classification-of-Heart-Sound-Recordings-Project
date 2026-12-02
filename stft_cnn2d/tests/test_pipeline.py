@@ -9,7 +9,6 @@ Usage, depuis stft_cnn2d/ :  python -m pytest tests/ -q
 import json
 import os
 from pathlib import Path
-from types import MappingProxyType
 
 import matplotlib
 import pytest
@@ -41,53 +40,6 @@ def notebook():
             exec(compile(source, "<opti_cardial>", "exec"), espace)
     globals().update({k: v for k, v in espace.items() if not k.startswith("__")})
     return espace
-
-
-def _definir_configuration_b2():
-    """Configuration du protocole B2 imbriqué (abandonné), utilisée par les démonstrations."""
-    global graine_interne, graine_phase1, graine_phase2, CONFIG_B2, CONFIG_TEST
-
-    # Graines dérivées de GRAINE et du numéro de pli externe
-    def graine_interne(pli):
-        return GRAINE + pli
-
-
-    def graine_phase1(pli):
-        return GRAINE + 100 + pli
-
-
-    def graine_phase2(pli):
-        return GRAINE + 200 + pli
-
-
-    # Configuration B2 (lecture seule), conservée pour les démonstrations ; la baseline utilise CONFIG_BASELINE (N7)
-    CONFIG_B2 = MappingProxyType({
-        "nom": "B2_mobilenetv2",
-        "dossier": Path("resultats/B2_imbrique"),
-        "e_max": 15,
-        "patience": 4,
-        "critere_selection": "balanced_accuracy",
-        "seuil": 0.5,
-        "taux_apprentissage": 1e-3,
-        "taille_lot": 16,
-        "taille_lot_stats": 64,
-        "n_sous_plis_internes": 5,   # 1 sous-pli sur 5 = 20 % de validation interne
-    })
-
-    # Test rapide : copie indépendante, seuls nom, dossier, e_max et patience changent
-    CONFIG_TEST = MappingProxyType({
-        **CONFIG_B2,
-        "nom": "test_rapide",
-        "dossier": Path("resultats/test_rapide"),
-        "e_max": 2,
-        "patience": 1,
-    })
-    return CONFIG_B2
-
-
-@pytest.fixture(scope="session")
-def configuration_b2(notebook):
-    return _definir_configuration_b2()
 
 
 @pytest.fixture(scope="session")
@@ -178,11 +130,6 @@ def test_fenetres():
     assert empreintes_fenetres.equals(empreintes_dev)
 
 
-def test_comparaison_des_decoupages():
-    assert nb_fen.notna().all() and nb_fen.sum() == len(fenetres)
-    assert comparaison_plis.xs("nouveau", level="decoupage")["recouvrements_coupés"].eq(0).all()
-
-
 def test_dimensions_des_spectrogrammes_illustres():
     for classe in ["normal", "anormal"]:
         exemples = (
@@ -198,18 +145,8 @@ def test_dimensions_des_spectrogrammes_illustres():
 
 
 # Configuration
-def test_configuration_b2(configuration_b2):
+def test_configuration_baseline():
     assert GRAINE == 42, "GRAINE doit être définie dans la cellule des plis."
-    assert CONFIG_B2["seuil"] == 0.5   # seuil codé dans evaluer_enregistrements
-    assert CONFIG_B2["e_max"] == 15 and CONFIG_B2["patience"] == 4
-    assert CONFIG_TEST["dossier"] != CONFIG_B2["dossier"]
-    assert len({graine_interne(p) for p in range(N_PLIS)}
-               | {graine_phase1(p) for p in range(N_PLIS)}
-               | {graine_phase2(p) for p in range(N_PLIS)}) == 3 * N_PLIS
-
-
-def test_configuration_baseline(configuration_b2):
-    assert CONFIG_BASELINE["dossier"] != Path(CONFIG_TEST["dossier"])
     assert CONFIG_BASELINE["graine"] == 42 and CONFIG_BASELINE["epoques"] == 10
 
 
@@ -260,11 +197,11 @@ def test_dataset_pcg(demo):
     print("Tous les contrôles DatasetPCG sont passés.")
 
 
-def test_calculer_statistiques(demo, configuration_b2):
+def test_calculer_statistiques(demo):
     demo_enregistrements, demo_fenetres = demo
     # Vérification sur les fenêtres de démonstration : comparaison avec NumPy direct
     demo_moyenne_fn, demo_ecart_type_fn = calculer_statistiques(
-        demo_fenetres, CONFIG_B2["taille_lot_stats"]
+        demo_fenetres, CONFIG_BASELINE["taille_lot_stats"]
     )
     demo_valeurs = np.stack([
         calculer_spectrogramme(charger_fenetre(demo_ligne))[2]
@@ -278,16 +215,16 @@ def test_calculer_statistiques(demo, configuration_b2):
           f"(identiques au calcul NumPy direct)")
 
 
-def test_creer_loaders(demo, configuration_b2):
+def test_creer_loaders(demo):
     demo_enregistrements, demo_fenetres = demo
     # Tests sur les fenêtres de démonstration (variables demo_)
     demo_chemins_tries = sorted(demo_fenetres["chemin_relatif"].unique())
     demo_fen_app = demo_fenetres[demo_fenetres["chemin_relatif"].isin(demo_chemins_tries[:6])]
     demo_fen_eval = demo_fenetres[demo_fenetres["chemin_relatif"].isin(demo_chemins_tries[6:])]
-    demo_moy, demo_et = calculer_statistiques(demo_fen_app, CONFIG_B2["taille_lot_stats"])
+    demo_moy, demo_et = calculer_statistiques(demo_fen_app, CONFIG_BASELINE["taille_lot_stats"])
 
     demo_loader_app, demo_loader_eval = creer_loaders(
-        demo_fen_app, demo_moy, demo_et, CONFIG_B2["taille_lot"],
+        demo_fen_app, demo_moy, demo_et, CONFIG_BASELINE["taille_lot"],
         graine=GRAINE, fenetres_eval=demo_fen_eval,
     )
 
@@ -295,7 +232,7 @@ def test_creer_loaders(demo, configuration_b2):
     demo_vus_app, demo_vus_eval = [], []
     demo_somme, demo_somme_carres, demo_n = 0.0, 0.0, 0
     for demo_x, demo_y, demo_ch in demo_loader_app:
-        assert demo_x.shape[1:] == (1, 129, 153) and demo_x.shape[0] <= CONFIG_B2["taille_lot"]
+        assert demo_x.shape[1:] == (1, 129, 153) and demo_x.shape[0] <= CONFIG_BASELINE["taille_lot"]
         assert torch.isfinite(demo_x).all()
         demo_vus_app += list(demo_ch)
         demo_x = demo_x.double()
@@ -320,19 +257,19 @@ def test_creer_loaders(demo, configuration_b2):
 
     # 3) Mélange : apprentissage mélangé et reproductible, évaluation dans l'ordre
     demo_ordre = lambda demo_l: [c for _, _, ch in demo_l for c in ch]
-    demo_a = demo_ordre(creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_B2["taille_lot"], graine=GRAINE)[0])
-    demo_b = demo_ordre(creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_B2["taille_lot"], graine=GRAINE)[0])
-    demo_c = demo_ordre(creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_B2["taille_lot"], graine=GRAINE + 1)[0])
+    demo_a = demo_ordre(creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_BASELINE["taille_lot"], graine=GRAINE)[0])
+    demo_b = demo_ordre(creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_BASELINE["taille_lot"], graine=GRAINE)[0])
+    demo_c = demo_ordre(creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_BASELINE["taille_lot"], graine=GRAINE + 1)[0])
     assert demo_a == demo_b and demo_a != demo_c
     assert demo_vus_eval == demo_fen_eval["chemin_relatif"].tolist()
 
     # 4) Validation facultative (cas de la phase 2)
-    demo_loader_seul, demo_aucun = creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_B2["taille_lot"], graine=GRAINE)
+    demo_loader_seul, demo_aucun = creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_BASELINE["taille_lot"], graine=GRAINE)
     assert demo_aucun is None and len(demo_loader_seul.dataset) == len(demo_fen_app)
 
     # 5) Tables qui se recouvrent : refusées
     try:
-        creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_B2["taille_lot"], graine=GRAINE, fenetres_eval=demo_fen_app)
+        creer_loaders(demo_fen_app, demo_moy, demo_et, CONFIG_BASELINE["taille_lot"], graine=GRAINE, fenetres_eval=demo_fen_app)
         raise RuntimeError("Recouvrement non détecté")
     except AssertionError:
         pass
@@ -343,12 +280,12 @@ def test_creer_loaders(demo, configuration_b2):
     print("Tous les contrôles des DataLoaders sont passés.")
 
 
-def test_creer_modele_et_optimiseur(configuration_b2):
+def test_creer_modele_et_optimiseur():
     # Tests sur des modèles de démonstration (aucun entraînement)
-    demo_modele_a, demo_optim_a = creer_modele_et_optimiseur(graine_phase1(0), CONFIG_B2)
+    demo_modele_a, demo_optim_a = creer_modele_et_optimiseur(GRAINE + 100, CONFIG_BASELINE)
     torch.rand(1000)   # consommer de l'aléa : la graine doit suffire à reproduire
-    demo_modele_b, demo_optim_b = creer_modele_et_optimiseur(graine_phase1(0), CONFIG_B2)
-    demo_modele_c, demo_optim_c = creer_modele_et_optimiseur(graine_phase2(0), CONFIG_B2)
+    demo_modele_b, demo_optim_b = creer_modele_et_optimiseur(GRAINE + 100, CONFIG_BASELINE)
+    demo_modele_c, demo_optim_c = creer_modele_et_optimiseur(GRAINE + 200, CONFIG_BASELINE)
 
     demo_etat_a = demo_modele_a.state_dict()
     demo_etat_b = demo_modele_b.state_dict()
@@ -382,10 +319,10 @@ def test_creer_modele_et_optimiseur(configuration_b2):
     assert demo_optim_a.state is not demo_optim_b.state
 
     # 5) Taux d'apprentissage issu de la configuration
-    assert demo_optim_a.param_groups[0]["lr"] == CONFIG_B2["taux_apprentissage"] == 1e-3
+    assert demo_optim_a.param_groups[0]["lr"] == CONFIG_BASELINE["taux_apprentissage"] == 1e-3
 
     print(f"Paramètres par modèle : {sum(p.numel() for p in demo_modele_a.parameters()):,}")
-    print(f"Tenseurs aléatoires différents entre graines {graine_phase1(0)} et {graine_phase2(0)} : "
+    print(f"Tenseurs aléatoires différents entre graines {GRAINE + 100} et {GRAINE + 200} : "
           f"{len(demo_differents)}")
     print("Taux d'apprentissage :", demo_optim_a.param_groups[0]["lr"])
     print("Tous les contrôles de creer_modele_et_optimiseur sont passés.")

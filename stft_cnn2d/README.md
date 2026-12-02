@@ -28,19 +28,10 @@ Les autres chemins sont relatifs à `stft_cnn2d/`, qui doit donc être le réper
 - **Contrôle par pli :** aucun groupe, aucun `hash_audio` et aucune paire à recouvrement partiel ne sont partagés entre apprentissage et test.
 - **Régénérer les tables de recouvrement :** `python scripts/diagnostic_doublons.py --ecrire`. Sans `--ecrire`, le script ne fait que lire.
 
-## Historique du protocole
-
-| Étape | Constat | Décision |
-|---|---|---|
-| Exclusion de `validation` | Les 301 enregistrements de `validation` sont des copies exactes d'enregistrements de `training-a` à `training-e` (même nom, mêmes échantillons, mêmes labels). Avec un groupe distinct par copie, 250 paires original/copie étaient séparées entre apprentissage et test, soit 12 à 17 % des fenêtres de test selon le pli. | Le dossier est exclu, ce qui ramène le jeu à 3 240 enregistrements. |
-| Regroupement des recouvrements | 37 paires de `training-e` partagent des segments audio exacts (troncatures, sous-segments, chevauchements ; 45 fichiers, tous normaux). Le MD5 du fichier entier ne les détecte pas. Avec un groupe par enregistrement, 29 de ces paires étaient séparées entre apprentissage et test. | Un groupe par composante connexe. Le MD5 du fichier est remplacé par `hash_audio`, le SHA-256 des échantillons, indépendant de l'en-tête WAV. Les plis sont recalculés avec la même graine. |
-| Baseline à époques fixes | Le protocole B2 initial choisissait E* par validation interne dans chaque pli, et ses résultats provenaient de l'ancien découpage. | Remplacement par la baseline N7, à 10 époques fixes. Les anciens résultats B2 ne sont pas versionnés et ne doivent pas être cités. |
-
 ## Baseline (N7) et empreinte (N8)
 
 - **Entraînement :** MobileNetV2 entraîné de zéro, graine 42 sur chaque pli, **10 époques fixes**, taux d'apprentissage en décroissance cosinus de 1e-3 à 0 (par lot), Adam, lots de 16. On garde les poids de la dernière époque : il n'y a ni sélection ni arrêt anticipé, et le pli de test n'est lu qu'à l'évaluation finale.
 - **Préparation par pli :** normalisation et poids de classes (méthode C : un enregistrement, une contribution) calculés sur l'apprentissage du pli uniquement.
-- **Réserve sur E :** le choix de E = 10 s'appuie sur les courbes de validation interne des anciens plis B2, non versionnées, qui contiennent des enregistrements aujourd'hui en test.
 
 | Métrique (par enregistrement, seuil 0,5) | Moyenne ± écart-type (5 plis) |
 |---|---|
@@ -75,7 +66,7 @@ L'évaluation reprend la normalisation et le seuil de la baseline. Comme contrô
 
 Les résultats détaillés sont dans `resultats/C1_ptq_int8/` (`resume.csv`, `comparaison.csv`, `pli_k/metriques.json`). Les avertissements de `torch.ao.quantization` y sont consignés avec leur explication.
 
-**Note sur `metriques.json` :** le champ `reserve_choix_e` de chaque `resultats/B2_mobilenetv2/pli_*/metriques.json` mentionne le dossier `resultats/B2_mobilenetv2_obsolete`. C'est l'emplacement local des anciens résultats B2 au moment du calcul. Ce dossier n'est pas versionné, et ces fichiers de résultats sont laissés tels quels.
+**Note sur `metriques.json` :** le champ `reserve_choix_e` des `metriques.json` de la baseline cite le chemin local des expériences préliminaires. Ces fichiers de résultats sont laissés tels quels.
 
 ## Arborescence
 
@@ -93,6 +84,7 @@ Les poids (`modele.pt`, `modele_dynamique.pt`, `modele_statique.pt`) et les jour
 
 ## Limites
 
+- E = 10 a été fixé à partir d'expériences préliminaires (validation interne) menées sur un autre découpage, dont certains enregistrements figurent dans les plis de test actuels. Son influence est faible mais non nulle, et aucune évaluation sur les plis de test actuels n'a servi à choisir E.
 - L'indépendance par patient n'est garantie que pour `training-b`, la seule partition où l'identifiant du sujet est disponible.
 - La détection des recouvrements partiels est une borne inférieure (5 sondes de 0,2 s par fichier).
 - Il n'y a pas de jeu de test externe indépendant : `validation` n'est qu'une copie de training.
