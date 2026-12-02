@@ -1,11 +1,11 @@
 """Exécute les cellules de code d'opti_cardial.ipynb hors Jupyter, dans l'ordre, dans un seul espace
 de noms. Les cellules dont la première ligne commence par « # Lancement » sont sautées, sauf en mode
-« reel » où seule la cellule « # Lancement baseline » est exécutée à la fin.
+« reel » où la cellule de lancement demandée est exécutée à la fin.
 Le notebook n'est pas modifié (aucune sortie n'y est écrite).
 
 Usage (depuis stft_cnn2d/ ; données : variable d'environnement RACINE_DONNEES) :
   python scripts/executer_notebook.py test <dossier_mini>   # mini-pli 2 époques, pli 0
-  python scripts/executer_notebook.py reel                  # baseline réelle (N7 + N8)
+  python scripts/executer_notebook.py reel ["# Lancement C1"]   # baseline (défaut) ou autre lancement
 """
 import json
 import sys
@@ -29,10 +29,6 @@ ns = {"__name__": "__main__", "display": display}
 for numero, cellule in enumerate(cellules):
     source = "".join(cellule["source"])
     titre = source.splitlines()[0][:90] if source.strip() else "(vide)"
-    if titre.startswith("# Lancement baseline"):
-        # Arrêt avant la cellule de lancement (exécutée seulement en mode « reel »)
-        print(f"\n[arrêt des cellules préparatoires] {titre}", flush=True)
-        break
     if titre.startswith("# Lancement") or not source.strip():
         print(f"\n[saut] {titre}", flush=True)
         continue
@@ -42,9 +38,11 @@ for numero, cellule in enumerate(cellules):
     print(f"---------- [{numero}] {perf_counter() - debut:.1f} s", flush=True)
 
 if mode == "reel":
-    lancement = [c for c in cellules if "".join(c["source"]).startswith("# Lancement baseline")]
-    assert len(lancement) == 1
-    exec(compile("".join(lancement[0]["source"]), "<lancement baseline>", "exec"), ns)
+    # Cellule de lancement à exécuter : « # Lancement baseline » par défaut, ou préfixe donné
+    prefixe = sys.argv[2] if len(sys.argv) > 2 else "# Lancement baseline"
+    lancement = [c for c in cellules if "".join(c["source"]).startswith(prefixe)]
+    assert len(lancement) == 1, prefixe
+    exec(compile("".join(lancement[0]["source"]), f"<{prefixe}>", "exec"), ns)
 else:
     ns["DOSSIER_MINI"] = Path(sys.argv[2])
     exec(compile(r'''

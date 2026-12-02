@@ -57,19 +57,38 @@ Les autres chemins sont relatifs à `stft_cnn2d/`, qui doit donc être le réper
 - STFT ≈ 0,9 MFLOPs ;
 - latence CPU avec un lot de 1, sur la chaîne STFT + modèle : 15,9 ms par fenêtre avec 1 fil d'exécution (i7-10850H).
 
+## Quantification INT8 post-entraînement (N9, C1)
+
+La quantification part des modèles FP32 de la baseline, sans réentraînement, sur CPU avec le moteur fbgemm :
+- **INT8 dynamique :** seules les couches `Linear` sont quantifiées, c'est-à-dire le classifieur ;
+- **INT8 statique :** `QuantizableMobileNetV2` est instanciée directement, ReLU6 conservés, avec fusion Conv+BN et calibration sur 200 fenêtres de l'apprentissage du pli (graine 42).
+
+L'évaluation reprend la normalisation et le seuil de la baseline. Comme contrôle, le FP32 rechargé sur CPU redonne les probabilités de la baseline : écart maximal inférieur à 1,2e-6, métriques identiques. La latence est mesurée sur CPU avec un lot de 1 et 1 fil d'exécution (médiane sur 100 passes).
+
+| Moyenne ± écart-type (5 plis) | FP32 | INT8 dynamique | INT8 statique |
+|---|---|---|---|
+| MAcc | 0,892 ± 0,030 | 0,891 ± 0,030 | 0,890 ± 0,028 |
+| ROC AUC | 0,967 ± 0,011 | 0,967 ± 0,011 | 0,967 ± 0,011 |
+| Taille | 9,13 Mo | 9,14 Mo (×1,00) | 2,65 Mo (×3,45) |
+| Latence du modèle | 13,5 ms | 13,6 ms (×0,99) | 9,7 ms (×1,39) |
+| Perte de MAcc | — | 0,02 ± 0,04 pt | 0,12 ± 0,46 pt |
+
+Les résultats détaillés sont dans `resultats/C1_ptq_int8/` (`resume.csv`, `comparaison.csv`, `pli_k/metriques.json`). Les avertissements de `torch.ao.quantization` y sont consignés avec leur explication.
+
 **Note sur `metriques.json` :** le champ `reserve_choix_e` de chaque `resultats/B2_mobilenetv2/pli_*/metriques.json` mentionne le dossier `resultats/B2_mobilenetv2_obsolete`. C'est l'emplacement local des anciens résultats B2 au moment du calcul. Ce dossier n'est pas versionné, et ces fichiers de résultats sont laissés tels quels.
 
 ## Arborescence
 
 | Chemin | Contenu |
 |---|---|
-| `opti_cardial.ipynb` | Audit des données, plis sans fuite, fenêtres, STFT, briques d'entraînement, baseline (N7) et empreinte (N8) |
+| `opti_cardial.ipynb` | Audit des données, plis sans fuite, fenêtres, STFT, briques d'entraînement, baseline (N7), empreinte (N8) et quantification INT8 (N9) |
 | `scripts/diagnostic_doublons.py` | Diagnostic des doublons et des recouvrements ; `--ecrire` génère `metadonnees/` |
 | `scripts/executer_notebook.py` | Exécute les cellules du notebook hors Jupyter : `test <dossier>` (mini-pli) ou `reel` |
 | `metadonnees/` | Tables de recouvrements partiels (traçabilité des groupes) |
 | `resultats/B2_mobilenetv2/` | Baseline par pli (`metriques.json`, `predictions.csv`, `historique.csv`, `courbes.png`), `resume.csv`, `predictions_hors_echantillon.csv`, `decoupages.csv`, `empreinte.json` |
+| `resultats/C1_ptq_int8/` | Quantification INT8 par pli (`metriques.json`, `predictions_dynamique.csv`, `predictions_statique.csv`), `resume.csv`, `comparaison.csv` |
 
-Les poids `modele.pt` (≈ 8,8 Mo par pli) et les journaux d'exécution ne sont pas versionnés. Il faut relancer la cellule « # Lancement baseline » pour régénérer les poids : environ 2 h sur une Quadro T1000. Un pli déjà terminé avec le même découpage n'est pas relancé.
+Les poids (`modele.pt`, `modele_dynamique.pt`, `modele_statique.pt`) et les journaux d'exécution ne sont pas versionnés. Il faut relancer la cellule « # Lancement baseline » pour régénérer les poids : environ 2 h sur une Quadro T1000. Un pli déjà terminé avec le même découpage n'est pas relancé.
 
 ## Limites
 
