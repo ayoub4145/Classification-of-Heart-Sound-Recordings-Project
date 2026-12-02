@@ -80,7 +80,7 @@ Les résultats détaillés sont dans `resultats/C1_ptq_int8/` (`resume.csv`, `co
 | `resultats/B2_mobilenetv2/` | Baseline par pli (`metriques.json`, `predictions.csv`, `historique.csv`, `courbes.png`), `resume.csv`, `predictions_hors_echantillon.csv`, `decoupages.csv`, `empreinte.json` |
 | `resultats/C1_ptq_int8/` | Quantification INT8 par pli (`metriques.json`, `predictions_dynamique.csv`, `predictions_statique.csv`), `resume.csv`, `comparaison.csv` |
 
-Les poids (`modele.pt`, `modele_dynamique.pt`, `modele_statique.pt`) et les journaux d'exécution ne sont pas versionnés. Il faut relancer la cellule « # Lancement baseline » pour régénérer les poids : environ 2 h sur une Quadro T1000. Un pli déjà terminé avec le même découpage n'est pas relancé.
+Les poids (`modele.pt`, `modele_dynamique.pt`, `modele_statique.pt`) et les journaux d'exécution ne sont pas versionnés. Il faut relancer la cellule « # Lancement baseline » pour régénérer les poids : environ 24 min par pli sur GPU. Un pli déjà terminé avec le même découpage n'est pas relancé.
 
 ## Limites
 
