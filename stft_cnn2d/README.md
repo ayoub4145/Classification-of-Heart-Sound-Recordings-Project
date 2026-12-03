@@ -1,23 +1,12 @@
-# STFT + CNN 2D (MobileNetV2) — PhysioNet/CinC Challenge 2016
+# STFT + CNN 2D (MobileNetV2): PhysioNet/CinC Challenge 2016
 
 Classification normal/anormal par enregistrement, à partir de fenêtres de 5 s (pas de 2,5 s), d'une STFT (Hann, 256 points, saut de 64) et d'un MobileNetV2 à une entrée. Le notebook principal est `opti_cardial.ipynb`.
 
-## Données : variable `RACINE_DONNEES`
+## Données : (training-a à f)
 
-Les données ne sont pas versionnées. Le notebook et `scripts/diagnostic_doublons.py` lisent leur emplacement dans la variable d'environnement **`RACINE_DONNEES`**. Elle doit pointer vers le dossier `challenge-2016/1.0.0` de PhysioNet, qui contient `training-a` à `training-f`, `validation` et `annotations`.
+ non versionnées ; emplacement lu dans la variable RACINE_DONNEES.
 
-```bash
-# Téléchargement (≈ 1,2 Go) puis lancement de Jupyter avec la variable
-wget -r -N -c -np https://physionet.org/files/challenge-2016/1.0.0/
-export RACINE_DONNEES="$PWD/physionet.org/files/challenge-2016/1.0.0"
-cd stft_cnn2d && jupyter lab
-```
-
-Sans la variable, le code utilise le chemin relatif `../../physionet.org/files/challenge-2016/1.0.0`, compté depuis `stft_cnn2d/`. Les données sont alors attendues dans le dossier parent du dépôt. Si ce dossier est introuvable, une assertion le signale.
-
-Les autres chemins sont relatifs à `stft_cnn2d/`, qui doit donc être le répertoire de travail : `metadonnees/` et `resultats/`.
-
-## Protocole d'évaluation sans fuite
+## Protocole d'évaluation 
 
 - **Partitions :** `training-a` à `training-f`, soit 3 240 enregistrements (2 575 normaux, 665 anormaux). Le dossier `validation` est exclu : ses 301 fichiers sont des copies exactes d'enregistrements de training (même nom, mêmes échantillons, mêmes labels).
 - **Plis :** 5 plis avec `StratifiedGroupKFold` et la graine 42.
@@ -26,7 +15,7 @@ Les autres chemins sont relatifs à `stft_cnn2d/`, qui doit donc être le réper
   - les 45 fichiers de `training-e` qui partagent des segments audio exacts (37 paires, 8 composantes) forment un groupe par composante, `overlap:training-e:<id>`, tracé dans `metadonnees/recouvrements_*.csv` ;
   - les fichiers de même `hash_audio` (SHA-256 des échantillons) sont fusionnés dans un même groupe.
 - **Contrôle par pli :** aucun groupe, aucun `hash_audio` et aucune paire à recouvrement partiel ne sont partagés entre apprentissage et test.
-- **Régénérer les tables de recouvrement :** `python scripts/diagnostic_doublons.py --ecrire`. Sans `--ecrire`, le script ne fait que lire.
+- **Régénérer les tables de recouvrement :** `python scripts/diagnostic_doublons.py --ecrire`.
 
 ## Baseline (N7) et empreinte (N8)
 
@@ -64,9 +53,7 @@ L'évaluation reprend la normalisation et le seuil de la baseline. Comme contrô
 | Latence du modèle | 13,5 ms | 13,6 ms (×0,99) | 9,7 ms (×1,39) |
 | Perte de MAcc | — | 0,02 ± 0,04 pt | 0,12 ± 0,46 pt |
 
-Les résultats détaillés sont dans `resultats/C1_ptq_int8/` (`resume.csv`, `comparaison.csv`, `pli_k/metriques.json`). Les avertissements de `torch.ao.quantization` y sont consignés avec leur explication.
-
-**Note sur `metriques.json` :** le champ `reserve_choix_e` des `metriques.json` de la baseline cite le chemin local des expériences préliminaires. Ces fichiers de résultats sont laissés tels quels.
+Les résultats détaillés sont dans `resultats/C1_ptq_int8/` (`resume.csv`, `comparaison.csv`, `pli_k/metriques.json`).
 
 ## Arborescence
 
@@ -79,8 +66,6 @@ Les résultats détaillés sont dans `resultats/C1_ptq_int8/` (`resume.csv`, `co
 | `metadonnees/` | Tables de recouvrements partiels (traçabilité des groupes) |
 | `resultats/B2_mobilenetv2/` | Baseline par pli (`metriques.json`, `predictions.csv`, `historique.csv`, `courbes.png`), `resume.csv`, `predictions_hors_echantillon.csv`, `decoupages.csv`, `empreinte.json` |
 | `resultats/C1_ptq_int8/` | Quantification INT8 par pli (`metriques.json`, `predictions_dynamique.csv`, `predictions_statique.csv`), `resume.csv`, `comparaison.csv` |
-
-Les poids (`modele.pt`, `modele_dynamique.pt`, `modele_statique.pt`) et les journaux d'exécution ne sont pas versionnés. Il faut relancer la cellule « # Lancement baseline » pour régénérer les poids : environ 24 min par pli sur GPU. Un pli déjà terminé avec le même découpage n'est pas relancé.
 
 ## Limites
 
