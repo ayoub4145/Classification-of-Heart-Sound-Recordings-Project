@@ -2,7 +2,7 @@
 
 Les cellules du notebook (sauf les cellules « # Lancement ») sont exécutées une fois par session
 dans un espace de noms partagé ; chaque test reprend à l'identique un contrôle ou une
-démonstration retiré du notebook. Les données sont lues via RACINE_DONNEES (voir README.md).
+démonstration retiré du notebook. Les données sont lues dans donnees/challenge-2016/.
 
 Usage, depuis stft_cnn2d/ :  python -m pytest tests/ -q
 """
@@ -21,7 +21,7 @@ pytestmark = pytest.mark.filterwarnings(
 )
 
 DOSSIER_PROJET = Path(__file__).resolve().parents[1]
-RACINE_PAR_DEFAUT = "../../physionet.org/files/challenge-2016/1.0.0"
+RACINE_DONNEES_DEPOT = "donnees/challenge-2016"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -30,8 +30,8 @@ def notebook():
     import matplotlib.pyplot as plt
 
     os.chdir(DOSSIER_PROJET)
-    if not Path(os.environ.get("RACINE_DONNEES", RACINE_PAR_DEFAUT)).is_dir():
-        pytest.skip("Données PhysioNet introuvables : définir RACINE_DONNEES.")
+    if not Path(RACINE_DONNEES_DEPOT).is_dir():
+        pytest.skip("Données absentes de donnees/challenge-2016/.")
     plt.show = lambda *a, **k: plt.close("all")
     espace = {"__name__": "__main__", "display": lambda *a, **k: None}
     for cellule in json.loads((DOSSIER_PROJET / "opti_cardial.ipynb").read_text(encoding="utf-8"))["cells"]:

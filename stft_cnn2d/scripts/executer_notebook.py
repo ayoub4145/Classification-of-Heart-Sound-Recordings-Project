@@ -3,7 +3,7 @@ de noms. Les cellules dont la première ligne commence par « # Lancement » son
 « reel » où la cellule de lancement demandée est exécutée à la fin.
 Le notebook n'est pas modifié (aucune sortie n'y est écrite).
 
-Usage (depuis stft_cnn2d/ ; données : variable d'environnement RACINE_DONNEES) :
+Usage (depuis stft_cnn2d/ ; données : donnees/challenge-2016/) :
   python scripts/executer_notebook.py test <dossier_mini>   # mini-pli 2 époques, pli 0
   python scripts/executer_notebook.py reel ["# Lancement C1"]   # baseline (défaut) ou autre lancement
 """

@@ -5,11 +5,12 @@ Avec --ecrire, écrit uniquement les deux tables de traçabilité des recouvreme
 partiels (training-a..f) lues par opti_cardial.ipynb :
   metadonnees/recouvrements_composantes.csv  (chemin_relatif -> composante)
   metadonnees/recouvrements_paires.csv       (paires, positions et longueurs en échantillons)
-Usage : python scripts/diagnostic_doublons.py [--ecrire]  (depuis stft_cnn2d/ ; données : RACINE_DONNEES)
+Usage : python scripts/diagnostic_doublons.py [--ecrire]  (depuis stft_cnn2d/ ; données : donnees/challenge-2016/)
+Sans le dossier validation/ (non versionné), les sections 1 et 2, les quasi-doublons de validation (4)
+et la variante « validation incluse » (5) sont sautées avec un message ; --ecrire n'en dépend pas.
 """
 import argparse
 import csv
-import os
 import hashlib
 import wave
 from collections import Counter, defaultdict
@@ -20,11 +21,11 @@ import pandas as pd
 from scipy.io import wavfile
 from sklearn.model_selection import StratifiedGroupKFold
 
-racine = Path(os.environ.get(
-    "RACINE_DONNEES",
-    "../../physionet.org/files/challenge-2016/1.0.0",
-))
-assert racine.is_dir(), f"Dossier introuvable : {racine} — définir RACINE_DONNEES (voir README.md)."
+racine = Path("donnees/challenge-2016")
+assert racine.is_dir(), f"Dossier introuvable : {racine.resolve()} (lancer depuis stft_cnn2d/)."
+VALIDATION_PRESENTE = (racine / "validation" / "REFERENCE.csv").is_file()
+MESSAGE_SANS_VALIDATION = ("dossier validation/ absent de donnees/challenge-2016/ (non versionné) : "
+                           "section sautée")
 GRAINE, N_PLIS = 42, 5
 FREQUENCE = 2000
 TAILLE_FENETRE, PAS = 5 * FREQUENCE, int(2.5 * FREQUENCE)
@@ -83,37 +84,43 @@ print("frames wave == n scipy :", (m.frames_wave == m.n).all())
 val = m[m.partition == "validation"]
 trn = m[m.partition != "validation"]
 
-# 1. Par nom
-print("\n== 1. Correspondance par nom (validation -> training) ==")
-par_nom = trn.set_index("record_id")
-assert par_nom.index.is_unique, "record_id non unique dans training-a..f"
-v1 = val.join(par_nom[["partition", "label", "sha_audio"]], on="record_id", rsuffix="_trn")
-trouves = v1.partition_trn.notna()
-print(f"trouvés par nom : {trouves.sum()} / {len(val)}")
-print("partition d'origine :", dict(Counter(v1.loc[trouves, "partition_trn"])))
-desacc = v1[trouves & (v1.label != v1.label_trn)]
-print(f"désaccords de label : {len(desacc)}")
-if len(desacc):
-    print(desacc[["record_id", "label", "partition_trn", "label_trn"]].to_string())
-meme_contenu_nom = (v1.loc[trouves, "sha_audio"] == v1.loc[trouves, "sha_audio_trn"])
-print(f"même nom ET mêmes échantillons : {meme_contenu_nom.sum()} / {trouves.sum()}")
+if VALIDATION_PRESENTE:
+    # 1. Par nom
+    print("\n== 1. Correspondance par nom (validation -> training) ==")
+    par_nom = trn.set_index("record_id")
+    assert par_nom.index.is_unique, "record_id non unique dans training-a..f"
+    v1 = val.join(par_nom[["partition", "label", "sha_audio"]], on="record_id", rsuffix="_trn")
+    trouves = v1.partition_trn.notna()
+    print(f"trouvés par nom : {trouves.sum()} / {len(val)}")
+    print("partition d'origine :", dict(Counter(v1.loc[trouves, "partition_trn"])))
+    desacc = v1[trouves & (v1.label != v1.label_trn)]
+    print(f"désaccords de label : {len(desacc)}")
+    if len(desacc):
+        print(desacc[["record_id", "label", "partition_trn", "label_trn"]].to_string())
+    meme_contenu_nom = (v1.loc[trouves, "sha_audio"] == v1.loc[trouves, "sha_audio_trn"])
+    print(f"même nom ET mêmes échantillons : {meme_contenu_nom.sum()} / {trouves.sum()}")
 
-# 2. Par contenu
-print("\n== 2. Correspondance par contenu (validation x training) ==")
-idx_trn = trn.groupby("sha_audio")["chemin"].apply(list)
-v2 = val.assign(match=val.sha_audio.map(idx_trn))
-exact = v2.match.notna()
-print(f"validation avec échantillons identiques dans training : {exact.sum()} / {len(val)}")
-print(f"... dont fichier complet identique (SHA-256) : "
-      f"{val.sha_fichier.isin(set(trn.sha_fichier)).sum()}")
-nb_cibles = v2.loc[exact, "match"].map(len)
-print("nombre de correspondances par copie :", dict(Counter(nb_cibles)))
-coherent = v2.loc[exact].apply(
-    lambda r: any(Path(c).stem == r.record_id for c in r.match), axis=1)
-print(f"correspondance contenu == correspondance nom : {coherent.sum()} / {exact.sum()}")
-lbl_trn = trn.set_index("chemin")["label"]
-desacc_c = v2.loc[exact].apply(lambda r: any(lbl_trn[c] != r.label for c in r.match), axis=1)
-print(f"désaccords de label (contenu) : {desacc_c.sum()}")
+    # 2. Par contenu
+    print("\n== 2. Correspondance par contenu (validation x training) ==")
+    idx_trn = trn.groupby("sha_audio")["chemin"].apply(list)
+    v2 = val.assign(match=val.sha_audio.map(idx_trn))
+    exact = v2.match.notna()
+    print(f"validation avec échantillons identiques dans training : {exact.sum()} / {len(val)}")
+    print(f"... dont fichier complet identique (SHA-256) : "
+          f"{val.sha_fichier.isin(set(trn.sha_fichier)).sum()}")
+    nb_cibles = v2.loc[exact, "match"].map(len)
+    print("nombre de correspondances par copie :", dict(Counter(nb_cibles)))
+    coherent = v2.loc[exact].apply(
+        lambda r: any(Path(c).stem == r.record_id for c in r.match), axis=1)
+    print(f"correspondance contenu == correspondance nom : {coherent.sum()} / {exact.sum()}")
+    lbl_trn = trn.set_index("chemin")["label"]
+    desacc_c = v2.loc[exact].apply(lambda r: any(lbl_trn[c] != r.label for c in r.match), axis=1)
+    print(f"désaccords de label (contenu) : {desacc_c.sum()}")
+else:
+    print("\n== 1. Correspondance par nom (validation -> training) ==")
+    print(MESSAGE_SANS_VALIDATION)
+    print("\n== 2. Correspondance par contenu (validation x training) ==")
+    print(MESSAGE_SANS_VALIDATION)
 
 # 3. Doublons internes
 print("\n== 3. Doublons internes à training-a..f ==")
@@ -126,8 +133,12 @@ for h, x in g.groupby("sha_audio"):
 
 # 4. Quasi-doublons
 print("\n== 4. Quasi-doublons ==")
-sans_exact = val[~exact]
-print(f"validation sans correspondance exacte : {len(sans_exact)}")
+if VALIDATION_PRESENTE:
+    sans_exact = val[~exact]
+    print(f"validation sans correspondance exacte : {len(sans_exact)}")
+else:
+    sans_exact = val   # vide
+    print(f"validation sans correspondance exacte : {MESSAGE_SANS_VALIDATION}")
 
 
 def charger(chemin):
@@ -307,15 +318,22 @@ def mesurer_fuite(d, titre):
     return d
 
 
-validation_incluse = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"] + ["validation"]),
-                                   "variante : validation incluse (a..f + validation, 3541)")
-pli0 = validation_incluse[validation_incluse.pli == 0]
-print(f"contrôle variante validation incluse, pli 0 : test_fen={pli0.fenetres.sum()}, "
-      f"app_fen={validation_incluse[validation_incluse.pli != 0].fenetres.sum()}")
+if VALIDATION_PRESENTE:
+    validation_incluse = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"] + ["validation"]),
+                                       "variante : validation incluse (a..f + validation, 3541)")
+    pli0 = validation_incluse[validation_incluse.pli == 0]
+    print(f"contrôle variante validation incluse, pli 0 : test_fen={pli0.fenetres.sum()}, "
+          f"app_fen={validation_incluse[validation_incluse.pli != 0].fenetres.sum()}")
+else:
+    print("\n== 5. Fuite : variante : validation incluse (a..f + validation, 3541) ==")
+    print(MESSAGE_SANS_VALIDATION)
 sans_regroupement = mesurer_fuite(construire_plis([f"training-{x}" for x in "abcdef"]),
                        "variante : sans regroupement (a..f, 3240)")
 print("\nCopies de validation par partition d'origine et label :")
-print(pd.crosstab(v1.loc[trouves, "partition_trn"], v1.loc[trouves, "label"], margins=True))
+if VALIDATION_PRESENTE:
+    print(pd.crosstab(v1.loc[trouves, "partition_trn"], v1.loc[trouves, "label"], margins=True))
+else:
+    print(MESSAGE_SANS_VALIDATION)
 
 
 # 6. Traçabilité

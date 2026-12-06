@@ -4,7 +4,7 @@ Classification normal/anormal par enregistrement, à partir de fenêtres de 5 s 
 
 ## Données : (training-a à f)
 
-non versionnées ; emplacement lu dans la variable RACINE_DONNEES.
+Versionnées dans `donnees/challenge-2016/` : WAV et `REFERENCE.csv` de `training-a` à `training-f`, plus `annotations/Online_Appendix_training_set.csv`. Licence et citation : `donnees/LICENCE_DONNEES.md`.
 
 ## Protocole d'évaluation
 
