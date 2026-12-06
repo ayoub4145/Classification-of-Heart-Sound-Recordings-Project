@@ -13,3 +13,9 @@ __pycache__/
 *.pyc
 # Journaux d'exécution
 *.log
+# Données PhysioNet 2016 versionnées : uniquement les fichiers lus par le pipeline
+stft_cnn2d/donnees/challenge-2016/**
+!stft_cnn2d/donnees/challenge-2016/**/
+!stft_cnn2d/donnees/challenge-2016/training-?/*.wav
+!stft_cnn2d/donnees/challenge-2016/training-?/REFERENCE.csv
+!stft_cnn2d/donnees/challenge-2016/annotations/Online_Appendix_training_set.csv
