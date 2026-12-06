@@ -1,0 +1,235 @@
+{
+  "description": "Latence CPU, lot de 1, 1 fil, de la variante pruning 50 % + INT8 statique, mesurée dans la passe unique des 5 variantes ; gains par rapport au FP32 de cette même passe.",
+  "variante": "pruning_50_int8",
+  "reglage": {
+    "fils": 1,
+    "lot": 1,
+    "chauffe": 10,
+    "mesures": 100
+  },
+  "md5_sources": {
+    "0": "195646580d6071a28828265842f4cf0b",
+    "1": "16f332a732748cd0acb444516cb31ae1",
+    "2": "866dbd65b73b802ddad11d04556b898d",
+    "3": "3b41d1deef2738b94d827b50254f8fc6",
+    "4": "c4baf176d4aa82aa864303c7f30a8511"
+  },
+  "md5_latences_communes_c2": "67d4a696015b4073c8a6fb6364068360",
+  "par_pli": {
+    "0": {
+      "latences": {
+        "modele": {
+          "mediane_ms": 8.4204605,
+          "p10_ms": 8.3269871,
+          "p90_ms": 9.428810700000001,
+          "min_ms": 8.300238,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 9.311294,
+          "p10_ms": 9.276681700000001,
+          "p90_ms": 9.6105287,
+          "min_ms": 9.255622,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      },
+      "gain_latence_modele_x": 1.792354824299692,
+      "gain_latence_chaine_x": 1.7388058523337362,
+      "ecart_rechargement_probabilite": 2.2351741790771484e-08
+    },
+    "1": {
+      "latences": {
+        "modele": {
+          "mediane_ms": 8.4164575,
+          "p10_ms": 8.3597957,
+          "p90_ms": 8.455356700000001,
+          "min_ms": 8.324869,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 9.3938415,
+          "p10_ms": 9.3406948,
+          "p90_ms": 9.436761500000001,
+          "min_ms": 9.309709,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      },
+      "gain_latence_modele_x": 1.7139186528298873,
+      "gain_latence_chaine_x": 1.6443845683366065,
+      "ecart_rechargement_probabilite": 2.5544847792602354e-08
+    },
+    "2": {
+      "latences": {
+        "modele": {
+          "mediane_ms": 8.4405435,
+          "p10_ms": 8.387715499999999,
+          "p90_ms": 8.484409000000001,
+          "min_ms": 8.340679,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 9.3880275,
+          "p10_ms": 9.349074400000001,
+          "p90_ms": 9.4384716,
+          "min_ms": 9.326576,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      },
+      "gain_latence_modele_x": 1.7173322428822264,
+      "gain_latence_chaine_x": 1.6491266136576614,
+      "ecart_rechargement_probabilite": 2.9802322387695312e-08
+    },
+    "3": {
+      "latences": {
+        "modele": {
+          "mediane_ms": 8.441443,
+          "p10_ms": 8.3821122,
+          "p90_ms": 8.4927167,
+          "min_ms": 8.32221,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 9.444373500000001,
+          "p10_ms": 9.389605699999999,
+          "p90_ms": 9.4871777,
+          "min_ms": 9.316518,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      },
+      "gain_latence_modele_x": 1.7120140478351866,
+      "gain_latence_chaine_x": 1.6423243426363854,
+      "ecart_rechargement_probabilite": 4.257474595092958e-09
+    },
+    "4": {
+      "latences": {
+        "modele": {
+          "mediane_ms": 8.382674999999999,
+          "p10_ms": 8.3294861,
+          "p90_ms": 8.4532595,
+          "min_ms": 8.275711,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 9.3519165,
+          "p10_ms": 9.3058669,
+          "p90_ms": 9.4046028,
+          "min_ms": 9.276086,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      },
+      "gain_latence_modele_x": 1.741139075533765,
+      "gain_latence_chaine_x": 1.6612260706134405,
+      "ecart_rechargement_probabilite": 5.960464477539063e-08
+    }
+  },
+  "synthese": {
+    "pruning_50_int8": {
+      "latence_modele_ms": {
+        "mean": 8.4203159,
+        "std": 0.02391263091286735
+      },
+      "latence_chaine_ms": {
+        "mean": 9.3778906,
+        "std": 0.04971650869479913
+      },
+      "gain_latence_modele_x": {
+        "mean": 1.7353517686761513,
+        "std": 0.0339542790007856
+      },
+      "gain_latence_chaine_x": {
+        "mean": 1.6671734895155659,
+        "std": 0.0407095564697832
+      }
+    }
+  },
+  "passe": {
+    "type": "passe unique, 5 variantes, même processus, pli par pli",
+    "variantes": [
+      "fp32",
+      "int8_statique",
+      "pruning_30",
+      "pruning_50",
+      "pruning_50_int8"
+    ],
+    "charge_max_1_min": 1.5,
+    "attente_sec": 210.00167513400083,
+    "etat_machine_avant": {
+      "charge_moyenne_1_5_15_min": [
+        1.4365234375,
+        1.5419921875,
+        1.51416015625
+      ],
+      "gpu_utilisation_memoire": "0 %, 9 MiB",
+      "processus_torch_cuda_alloue_octets": 0
+    },
+    "etat_machine_apres": {
+      "charge_moyenne_1_5_15_min": [
+        2.486328125,
+        1.87451171875,
+        1.63525390625
+      ],
+      "gpu_utilisation_memoire": "0 %, 89 MiB",
+      "processus_torch_cuda_alloue_octets": 0
+    },
+    "materiel": {
+      "cpu": "Intel(R) Core(TM) i7-10850H CPU @ 2.70GHz",
+      "coeurs_logiques": 12
+    },
+    "environnement": {
+      "python": "3.14.6",
+      "torch": "2.14.1+cu130",
+      "torchvision": "0.29.2+cu132",
+      "torch_pruning": "1.6.1",
+      "cuda": "13.0",
+      "cudnn": 92400,
+      "gpu": "Quadro T1000",
+      "cudnn_deterministic": true,
+      "cudnn_benchmark": false
+    },
+    "date_utc": "2026-12-03T21:13:26.210955+00:00"
+  },
+  "etat_machine_avant": {
+    "charge_moyenne_1_5_15_min": [
+      1.4365234375,
+      1.5419921875,
+      1.51416015625
+    ],
+    "gpu_utilisation_memoire": "0 %, 9 MiB",
+    "processus_torch_cuda_alloue_octets": 0
+  },
+  "etat_machine_apres": {
+    "charge_moyenne_1_5_15_min": [
+      2.486328125,
+      1.87451171875,
+      1.63525390625
+    ],
+    "gpu_utilisation_memoire": "0 %, 89 MiB",
+    "processus_torch_cuda_alloue_octets": 0
+  },
+  "materiel": {
+    "cpu": "Intel(R) Core(TM) i7-10850H CPU @ 2.70GHz",
+    "coeurs_logiques": 12
+  },
+  "environnement": {
+    "python": "3.14.6",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.2+cu132",
+    "torch_pruning": "1.6.1",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "gpu": "Quadro T1000",
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false
+  },
+  "date_utc": "2026-12-03T21:13:26.210955+00:00"
+}
