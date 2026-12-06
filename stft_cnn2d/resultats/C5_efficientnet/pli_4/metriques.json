@@ -1,0 +1,130 @@
+{
+  "protocole": "C5_efficientnet_lite0_E10_cosinus",
+  "pli": 4,
+  "debut_utc": "2026-12-06T17:34:23.374041+00:00",
+  "fin_utc": "2026-12-06T18:01:32.587152+00:00",
+  "configuration": {
+    "nom": "C5_efficientnet_lite0_E10_cosinus",
+    "dossier": "resultats/C5_efficientnet",
+    "source_fp32": "resultats/B2_mobilenetv2",
+    "modele": "timm.create_model(\"efficientnet_lite0\", pretrained=False, in_chans=1, num_classes=2)",
+    "normalisation": "celle de la baseline B2 du pli (apprentissage du pli uniquement)",
+    "graine": 42,
+    "epoques": 10,
+    "taux_apprentissage": 0.001,
+    "taux_final": 0.0,
+    "planificateur": "cosinus_par_lot",
+    "selection": "aucune (poids de la derniere epoque)",
+    "taille_lot": 16,
+    "seuil": 0.5,
+    "poids_classes": "C_un_enregistrement_une_contribution",
+    "latence": {
+      "fils": 1,
+      "lot": 1,
+      "chauffe": 10,
+      "mesures": 100
+    }
+  },
+  "signature": {
+    "donnees": {
+      "apprentissage": "aca8c585810a213b608af25a351620ef",
+      "test": "99c2576d28104e9d2d86d2337d7017ce",
+      "hash_audio_test": "7f2e13b37a9e0b8b0fac1661f0b598c5",
+      "enregistrements_apprentissage": 2592,
+      "enregistrements_test": 648,
+      "fenetres_apprentissage": 22061,
+      "fenetres_test": 5627
+    },
+    "normalisation": {
+      "moyenne_db": -75.48945551203516,
+      "ecart_type_db": 17.421926568906063
+    }
+  },
+  "preparation": {
+    "poids": {
+      "methode": "C_un_enregistrement_une_contribution",
+      "nombre_enregistrements": 2592,
+      "nombre_fenetres": 22061,
+      "effectifs_enregistrements": [
+        2060,
+        532
+      ],
+      "effectifs_fenetres": [
+        16882,
+        5179
+      ],
+      "contribution_par_enregistrement": [
+        5.354611650485437,
+        20.73402255639098
+      ],
+      "poids_fenetre_min": 0.13386529126213592,
+      "poids_fenetre_max": 10.36701127819549
+    },
+    "lots_par_epoque": 1379,
+    "pas_planificateur": 13790
+  },
+  "metriques": {
+    "macc": 0.8788305715745675,
+    "sensibilite": 0.8120300751879699,
+    "specificite": 0.945631067961165,
+    "f1": 0.8029739776951673,
+    "roc_auc": 0.963471786261771,
+    "accuracy": 0.9182098765432098,
+    "precision": 0.7941176470588235
+  },
+  "matrice_confusion": {
+    "vn": 487,
+    "fp": 28,
+    "fn": 25,
+    "vp": 108
+  },
+  "metriques_fp32_baseline": {
+    "macc": 0.922724286444266,
+    "sensibilite": 0.9172932330827067,
+    "specificite": 0.9281553398058252,
+    "f1": 0.8356164383561644,
+    "roc_auc": 0.9716767647273523,
+    "accuracy": 0.9259259259259259,
+    "precision": 0.7672955974842768
+  },
+  "taille_fp32_baseline_octets": 9129739,
+  "duree_entrainement_sec": 1614.6843657179998,
+  "duree_evaluation_sec": 14.35502712500238,
+  "modele": {
+    "architecture": "timm.create_model(\"efficientnet_lite0\", pretrained=False, in_chans=1, num_classes=2)",
+    "parametres": 3372994,
+    "macs": 174258064,
+    "taille_octets": 13743489
+  },
+  "environnement": {
+    "python": "3.14.6",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.2+cu132",
+    "torch_pruning": "1.6.1",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "gpu": "Quadro T1000",
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "timm": "1.0.31"
+  },
+  "fichiers": {
+    "modele.pt": {
+      "md5": "39eaedbd7c96761fce7ff31c805242db",
+      "octets": 13743489
+    },
+    "predictions.csv": {
+      "md5": "0840014d48380998de9b41bd04e3968d",
+      "octets": 33186
+    },
+    "historique.csv": {
+      "md5": "784a7dac745f1628dd99942e17e393f5",
+      "octets": 1090
+    },
+    "courbes.png": {
+      "md5": "1a4994b0033d2505722293cf1c7f9a80",
+      "octets": 77203
+    }
+  },
+  "statut": "termine"
+}
