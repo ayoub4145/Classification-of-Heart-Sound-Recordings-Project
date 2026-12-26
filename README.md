@@ -62,7 +62,7 @@ Moyennes ± écarts-types sur les 5 plis (`resultats/N14_gradcam/resume.csv`) :
 2. **L'élève distillé regarde ailleurs :** corrélation de 0,25 ± 0,22 seulement. Rapportée à la largeur de la bande, sa part entre 250 et 500 Hz est de 0,83, contre 1,25 pour la baseline.
 3. **Le test de suppression valide les cartes, sauf pour l'élève sur les fenêtres anormales.** Masquer la carte fait baisser la probabilité bien plus que le masque aléatoire pour la baseline (0,215 contre 0,039), le pruning (0,162 contre 0,060) et l'élève sur l'ensemble des fenêtres (0,230 contre 0,053). Ce n'est pas le cas pour l'élève sur les fenêtres anormales (0,076 ± 0,076 contre 0,099 ± 0,064) : ses cartes de la classe « anormal » ne sont pas fiables.
 
-Figures : [exemples du pli 0](resultats/N14_gradcam/exemples_pli_0.png) et [profils par bande de fréquence](resultats/N14_gradcam/profils_bandes.png).
+Figures : [exemples du pli 0](stft_cnn2d/resultats/N14_gradcam/exemples_pli_0.png) et [profils par bande de fréquence](stft_cnn2d/resultats/N14_gradcam/profils_bandes.png).
 
 ## Baseline (N7) et empreinte (N8)
 
