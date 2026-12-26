@@ -1,0 +1,214 @@
+{
+  "protocole": "C1_ptq_int8",
+  "pli": 3,
+  "debut_utc": "2026-12-01T23:57:26.728291+00:00",
+  "fin_utc": "2026-12-01T23:59:05.992860+00:00",
+  "configuration": {
+    "nom": "C1_ptq_int8",
+    "dossier": "resultats/C1_ptq_int8",
+    "source_fp32": "resultats/B2_mobilenetv2",
+    "moteur": "fbgemm",
+    "graine": 42,
+    "fenetres_calibration": 200,
+    "qconfig_statique": "get_default_qconfig('fbgemm')",
+    "fusion": "conv_bn (ReLU6 conservés, non fusionnés)",
+    "dynamique": "quantize_dynamic({nn.Linear}, qint8)",
+    "taille_lot_evaluation": 16,
+    "seuil": 0.5,
+    "latence": {
+      "fils": 1,
+      "lot": 1,
+      "chauffe": 10,
+      "mesures": 100
+    }
+  },
+  "signature": {
+    "donnees": {
+      "apprentissage": "bd76c07c2c2e724f972ddd93c39b3c50",
+      "test": "fb01da173138f284870f777ab46910a7",
+      "hash_audio_test": "70efc8334fe66578186c8038ca602bdf",
+      "enregistrements_apprentissage": 2592,
+      "enregistrements_test": 648,
+      "fenetres_apprentissage": 22194,
+      "fenetres_test": 5494
+    },
+    "calibration": "0ab2d0212ab4b221ac28e0ba64ba3ced",
+    "md5_modele_fp32": "57fe1a964c2ecb0d3a9708cca4b0f22e"
+  },
+  "normalisation_baseline": {
+    "moyenne_db": -75.5277655041503,
+    "ecart_type_db": 17.59013453687551
+  },
+  "metriques": {
+    "fp32_baseline": {
+      "macc": 0.8954376231841741,
+      "sensibilite": 0.8646616541353384,
+      "specificite": 0.9262135922330097,
+      "f1": 0.8041958041958042,
+      "roc_auc": 0.9674428790422659,
+      "accuracy": 0.9135802469135802,
+      "precision": 0.7516339869281046
+    },
+    "fp32_cpu": {
+      "macc": 0.8954376231841741,
+      "sensibilite": 0.8646616541353384,
+      "specificite": 0.9262135922330097,
+      "f1": 0.8041958041958042,
+      "roc_auc": 0.9674428790422659,
+      "accuracy": 0.9135802469135802,
+      "precision": 0.7516339869281046
+    },
+    "dynamique": {
+      "macc": 0.8954376231841741,
+      "sensibilite": 0.8646616541353384,
+      "specificite": 0.9262135922330097,
+      "f1": 0.8041958041958042,
+      "roc_auc": 0.967399080224834,
+      "accuracy": 0.9135802469135802,
+      "precision": 0.7516339869281046
+    },
+    "statique": {
+      "macc": 0.8925250018249506,
+      "sensibilite": 0.8646616541353384,
+      "specificite": 0.920388349514563,
+      "f1": 0.7958477508650519,
+      "roc_auc": 0.9666399007226805,
+      "accuracy": 0.9089506172839507,
+      "precision": 0.7371794871794872
+    }
+  },
+  "matrice_confusion": {
+    "fp32_baseline": {
+      "vn": 477,
+      "fp": 38,
+      "fn": 18,
+      "vp": 115
+    },
+    "fp32_cpu": {
+      "vn": 477,
+      "fp": 38,
+      "fn": 18,
+      "vp": 115
+    },
+    "dynamique": {
+      "vn": 477,
+      "fp": 38,
+      "fn": 18,
+      "vp": 115
+    },
+    "statique": {
+      "vn": 474,
+      "fp": 41,
+      "fn": 18,
+      "vp": 115
+    }
+  },
+  "controle_fp32_cpu": {
+    "ecart_max_probabilite": 5.004306634082134e-07,
+    "tolerance": 0.001,
+    "ecart_max_metriques_baseline": 0.0
+  },
+  "taille_octets": {
+    "fp32": 9129739,
+    "dynamique": 9138311,
+    "statique": 2646331
+  },
+  "macs": {
+    "fp32": 133175824,
+    "dynamique": 133175824,
+    "statique": 133175824,
+    "note": "mêmes opérations qu'en FP32 (torch.utils.flop_counter sur le modèle FP32) ; en INT8 statique, conv et linear opèrent sur des entiers 8 bits"
+  },
+  "latence_cpu_lot1_1fil": {
+    "fp32": {
+      "modele": {
+        "mediane_ms": 13.496777,
+        "p10_ms": 13.465061500000001,
+        "p90_ms": 13.568608300000001,
+        "min_ms": 13.453953,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_complete": {
+        "mediane_ms": 14.548112,
+        "p10_ms": 14.5173284,
+        "p90_ms": 14.749053,
+        "min_ms": 14.499723,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      }
+    },
+    "dynamique": {
+      "modele": {
+        "mediane_ms": 13.593783,
+        "p10_ms": 13.556530500000001,
+        "p90_ms": 13.6742331,
+        "min_ms": 13.543074,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_complete": {
+        "mediane_ms": 14.605234,
+        "p10_ms": 14.578899999999999,
+        "p90_ms": 14.6648797,
+        "min_ms": 14.558005,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      }
+    },
+    "statique": {
+      "modele": {
+        "mediane_ms": 9.763366,
+        "p10_ms": 9.739134,
+        "p90_ms": 9.8785894,
+        "min_ms": 9.727271,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      },
+      "chaine_complete": {
+        "mediane_ms": 11.208503,
+        "p10_ms": 10.7014773,
+        "p90_ms": 12.1990664,
+        "min_ms": 10.66381,
+        "n_chauffe": 10,
+        "n_mesures": 100
+      }
+    }
+  },
+  "avertissements_quantification": [
+    "DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. For migrations of users: 1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.q",
+    "UserWarning: Please use quant_min and quant_max to specify the range for observers. reduce_range will be deprecated in a future release of PyTorch.",
+    "UserWarning: must run observer before calling calculate_qparams. Returning default scale and zero point"
+  ],
+  "note_avertissements": "Avertissements de torch.ao.quantization consignés tels quels. « must run observer before calling calculate_qparams » concerne les 7 observateurs skip_add des blocs sans connexion résiduelle (addition jamais exécutée) : sans effet. Les autres annoncent des dépréciations d'API.",
+  "environnement": {
+    "python": "3.14.6",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.2+cu132",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "gpu": "Quadro T1000",
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "moteur_quantification": "fbgemm"
+  },
+  "fichiers": {
+    "modele_dynamique.pt": {
+      "md5": "8f302a3403120106bd9d3d2c39919490",
+      "octets": 9141721
+    },
+    "modele_statique.pt": {
+      "md5": "ea9c8a06c2b3734dc0725e70a68aac00",
+      "octets": 2649531
+    },
+    "predictions_dynamique.csv": {
+      "md5": "6ac1bfc2320f3615467ecba9b64478ec",
+      "octets": 33278
+    },
+    "predictions_statique.csv": {
+      "md5": "4c226e1cd7c7178b0203f6530fca12a9",
+      "octets": 33278
+    }
+  },
+  "statut": "termine"
+}

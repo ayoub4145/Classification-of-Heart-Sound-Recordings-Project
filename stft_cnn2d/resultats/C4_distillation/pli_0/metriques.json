@@ -1,0 +1,265 @@
+{
+  "protocole": "C4_distillation_mobilenetv2_x050",
+  "pli": 0,
+  "debut_utc": "2026-12-05T17:10:29.768162+00:00",
+  "fin_utc": "2026-12-05T17:43:56.860608+00:00",
+  "configuration": {
+    "nom": "C4_distillation_mobilenetv2_x050",
+    "dossier": "resultats/C4_distillation",
+    "source_fp32": "resultats/B2_mobilenetv2",
+    "enseignant": "baseline B2 FP32 du pli (modele.pt, MD5 controle, mode evaluation)",
+    "eleve": "mobilenet_v2(weights=None, width_mult=0.5), entree 1 canal, sortie 2 classes",
+    "largeur": 0.5,
+    "temperature": 4.0,
+    "alpha": 0.5,
+    "perte": "alpha*CE(y, eleve) + (1-alpha)*T^2*KL(softmax(enseignant/T) || softmax(eleve/T)), ponderee par fenetre (methode C)",
+    "temoin": "meme eleve, meme initialisation, meme ordre des lots, CE ponderee seule",
+    "graine": 42,
+    "epoques": 10,
+    "taux_apprentissage": 0.001,
+    "taux_final": 0.0,
+    "planificateur": "cosinus_par_lot",
+    "selection": "aucune (poids de la derniere epoque)",
+    "taille_lot": 16,
+    "seuil": 0.5,
+    "poids_classes": "C_un_enregistrement_une_contribution",
+    "int8": "PTQ statique de C1 appliquee a l'eleve distille (choix fixe a l'avance)",
+    "moteur": "fbgemm",
+    "fenetres_calibration": 200,
+    "qconfig_statique": "get_default_qconfig('fbgemm')",
+    "fusion": "conv_bn (ReLU6 conservés, non fusionnés)",
+    "taille_lot_evaluation": 16,
+    "latence": {
+      "fils": 1,
+      "lot": 1,
+      "chauffe": 10,
+      "mesures": 100
+    }
+  },
+  "signature": {
+    "donnees": {
+      "apprentissage": "768e2886b789f063d91999194abd68a1",
+      "test": "c42f650ca0fe3e8b884ca3cdd1860e7b",
+      "hash_audio_test": "6b51401bcae31169885f8d12af2b3950",
+      "enregistrements_apprentissage": 2592,
+      "enregistrements_test": 648,
+      "fenetres_apprentissage": 22340,
+      "fenetres_test": 5348
+    },
+    "calibration": "0730e3fb1b002aa74f2e3414dc537921",
+    "md5_enseignant": "fed065c2e6e547aa62048eb601a30d86"
+  },
+  "normalisation_baseline": {
+    "moyenne_db": -75.45880315061603,
+    "ecart_type_db": 17.541933295062105
+  },
+  "poids": {
+    "methode": "C_un_enregistrement_une_contribution",
+    "nombre_enregistrements": 2592,
+    "nombre_fenetres": 22340,
+    "effectifs_enregistrements": [
+      2060,
+      532
+    ],
+    "effectifs_fenetres": [
+      17034,
+      5306
+    ],
+    "contribution_par_enregistrement": [
+      5.422330097087379,
+      20.99624060150376
+    ],
+    "poids_fenetre_min": 0.13555825242718447,
+    "poids_fenetre_max": 10.49812030075188
+  },
+  "metriques_fp32_baseline": {
+    "macc": 0.8415869771516169,
+    "sensibilite": 0.7744360902255639,
+    "specificite": 0.9087378640776699,
+    "f1": 0.7279151943462897,
+    "roc_auc": 0.9482735966128915,
+    "accuracy": 0.8811728395061729,
+    "precision": 0.6866666666666666
+  },
+  "taille_fp32_baseline_octets": 9129739,
+  "resultats": {
+    "eleve_ce": {
+      "metriques": {
+        "macc": 0.8487334841959266,
+        "sensibilite": 0.8120300751879699,
+        "specificite": 0.8854368932038835,
+        "f1": 0.72,
+        "roc_auc": 0.9444630994963136,
+        "accuracy": 0.8703703703703703,
+        "precision": 0.6467065868263473
+      },
+      "matrice_confusion": {
+        "vn": 456,
+        "fp": 59,
+        "fn": 25,
+        "vp": 108
+      },
+      "lots_par_epoque": 1397,
+      "duree_entrainement_sec": 803.0907669890003,
+      "parametres": 689954,
+      "macs": 41776784,
+      "taille_octets": 2937355,
+      "latence_cpu_lot1_1fil": {
+        "modele": {
+          "mediane_ms": 10.135364,
+          "p10_ms": 8.875627099999999,
+          "p90_ms": 13.0990397,
+          "min_ms": 8.691725,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 10.995425000000001,
+          "p10_ms": 9.9349113,
+          "p90_ms": 13.6709709,
+          "min_ms": 9.837205,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      }
+    },
+    "eleve_kd": {
+      "metriques": {
+        "macc": 0.8552814074020001,
+        "sensibilite": 0.8270676691729323,
+        "specificite": 0.883495145631068,
+        "f1": 0.7260726072607261,
+        "roc_auc": 0.947353821446821,
+        "accuracy": 0.8719135802469136,
+        "precision": 0.6470588235294118
+      },
+      "matrice_confusion": {
+        "vn": 455,
+        "fp": 60,
+        "fn": 23,
+        "vp": 110
+      },
+      "lots_par_epoque": 1397,
+      "duree_entrainement_sec": 1129.9345589019995,
+      "parametres": 689954,
+      "macs": 41776784,
+      "taille_octets": 2937355,
+      "latence_cpu_lot1_1fil": {
+        "modele": {
+          "mediane_ms": 9.66349,
+          "p10_ms": 8.9012712,
+          "p90_ms": 10.4137793,
+          "min_ms": 8.80282,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 10.6914145,
+          "p10_ms": 9.953952600000001,
+          "p90_ms": 11.4559926,
+          "min_ms": 9.836167,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      }
+    },
+    "eleve_kd_int8": {
+      "metriques": {
+        "macc": 0.8513979122563691,
+        "sensibilite": 0.8270676691729323,
+        "specificite": 0.8757281553398059,
+        "f1": 0.7166123778501629,
+        "roc_auc": 0.9485071903058617,
+        "accuracy": 0.8657407407407407,
+        "precision": 0.632183908045977
+      },
+      "matrice_confusion": {
+        "vn": 451,
+        "fp": 64,
+        "fn": 23,
+        "vp": 110
+      },
+      "parametres": 689954,
+      "macs": 41776784,
+      "taille_octets": 969979,
+      "latence_cpu_lot1_1fil": {
+        "modele": {
+          "mediane_ms": 7.9559,
+          "p10_ms": 7.4627117,
+          "p90_ms": 10.822415000000003,
+          "min_ms": 7.358692,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        },
+        "chaine_complete": {
+          "mediane_ms": 9.784025499999998,
+          "p10_ms": 8.5620709,
+          "p90_ms": 12.9770348,
+          "min_ms": 8.409492,
+          "n_chauffe": 10,
+          "n_mesures": 100
+        }
+      }
+    }
+  },
+  "controles": {
+    "ecart_enseignant_baseline": 7.450580596923828e-09,
+    "ecart_architecture_quantifiable": 0.0,
+    "ecart_max_probabilite_eleve_kd_cpu_gpu": 1.912315686525279e-06,
+    "tolerance": 0.001
+  },
+  "avertissements_quantification": [
+    "DeprecationWarning: torch.ao.quantization is deprecated and will be removed in 2.10. For migrations of users: 1. Eager mode quantization (torch.ao.quantization.quantize, torch.ao.q",
+    "UserWarning: Please use quant_min and quant_max to specify the range for observers. reduce_range will be deprecated in a future release of PyTorch.",
+    "UserWarning: must run observer before calling calculate_qparams. Returning default scale and zero point",
+    "UserWarning: torch.quantize_per_tensor, torch.quantize_per_channel and other quantized tensor creation functions that produce tensors with dtype torch.quint8, torch.qint8, a"
+  ],
+  "note_avertissements": "Avertissements de torch.ao.quantization consignés tels quels. « must run observer before calling calculate_qparams » concerne les 7 observateurs skip_add des blocs sans connexion résiduelle (addition jamais exécutée) : sans effet. Les autres annoncent des dépréciations d'API.",
+  "environnement": {
+    "python": "3.14.6",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.2+cu132",
+    "torch_pruning": "1.6.1",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "gpu": "Quadro T1000",
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false,
+    "moteur_quantification": "fbgemm"
+  },
+  "fichiers": {
+    "modele_eleve_ce.pt": {
+      "md5": "9f8d05d0b12c05426e22a3b4cde78850",
+      "octets": 2940427
+    },
+    "modele_eleve_kd.pt": {
+      "md5": "b1bb9e1ee161568b3c08a11dbd6ba631",
+      "octets": 2940427
+    },
+    "modele_eleve_kd_int8.pt": {
+      "md5": "cdb455044d8b854e997d11aa465e55d3",
+      "octets": 974979
+    },
+    "predictions_eleve_ce.csv": {
+      "md5": "57c310a69c57a23d2ed3d769f4841567",
+      "octets": 33128
+    },
+    "predictions_eleve_kd.csv": {
+      "md5": "4dfad094bd783d2d9d9160bbfdb4c1de",
+      "octets": 33151
+    },
+    "predictions_eleve_kd_int8.csv": {
+      "md5": "af944ab8f16fd45607dbf24a68b8eabf",
+      "octets": 33180
+    },
+    "historique_eleve_ce.csv": {
+      "md5": "47b461193cfb9be9c075b180a2eac312",
+      "octets": 1130
+    },
+    "historique_eleve_kd.csv": {
+      "md5": "f129c6b33cc578292282bb5d6d8a36a8",
+      "octets": 1513
+    }
+  },
+  "statut": "termine"
+}

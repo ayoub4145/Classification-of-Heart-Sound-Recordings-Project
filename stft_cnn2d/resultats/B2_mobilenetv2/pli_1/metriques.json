@@ -1,0 +1,108 @@
+{
+  "protocole": "B2_baseline_E10_cosinus",
+  "pli": 1,
+  "debut_utc": "2026-12-01T21:20:38.183215+00:00",
+  "fin_utc": "2026-12-01T21:44:33.102788+00:00",
+  "configuration": {
+    "nom": "B2_baseline_E10_cosinus",
+    "dossier": "resultats/B2_mobilenetv2",
+    "graine": 42,
+    "epoques": 10,
+    "taux_apprentissage": 0.001,
+    "taux_final": 0.0,
+    "planificateur": "cosinus_par_lot",
+    "selection": "aucune (poids de la derniere epoque)",
+    "taille_lot": 16,
+    "taille_lot_stats": 64,
+    "seuil": 0.5,
+    "poids_classes": "C_un_enregistrement_une_contribution"
+  },
+  "reserve_choix_e": "E = 10 choisi d'après les courbes de validation interne (moyenne des 5 plis) des anciens plis B2 (resultats/B2_mobilenetv2_obsolete) : plateau de MAcc dès l'époque 6, ROC AUC encore croissante jusqu'à l'époque 9 environ. Ces validations internes contiennent des enregistrements qui sont aujourd'hui dans les plis de test du nouveau découpage : influence faible mais non nulle sur le choix de E. Aucune donnée de test du nouveau découpage n'a été utilisée.",
+  "donnees": {
+    "apprentissage": "b0efb509fe66e75ca54a7806c446ec6f",
+    "test": "92f3631e6d25d7b864fb286642ff981f",
+    "hash_audio_test": "5add137268f666fe32447f258e7a9cab",
+    "enregistrements_apprentissage": 2592,
+    "enregistrements_test": 648,
+    "fenetres_apprentissage": 22112,
+    "fenetres_test": 5576
+  },
+  "preparation": {
+    "normalisation": {
+      "moyenne_db": -75.60432669338071,
+      "ecart_type_db": 17.50326131380817,
+      "calculee_sur_fenetres": 22112
+    },
+    "poids": {
+      "methode": "C_un_enregistrement_une_contribution",
+      "nombre_enregistrements": 2592,
+      "nombre_fenetres": 22112,
+      "effectifs_enregistrements": [
+        2060,
+        532
+      ],
+      "effectifs_fenetres": [
+        16933,
+        5179
+      ],
+      "contribution_par_enregistrement": [
+        5.366990291262136,
+        20.781954887218046
+      ],
+      "poids_fenetre_min": 0.1341747572815534,
+      "poids_fenetre_max": 10.390977443609023
+    },
+    "lots_par_epoque": 1382,
+    "pas_planificateur": 13820
+  },
+  "metriques": {
+    "macc": 0.8969048835681437,
+    "sensibilite": 0.8345864661654135,
+    "specificite": 0.9592233009708738,
+    "f1": 0.8377358490566038,
+    "roc_auc": 0.9724067450178845,
+    "accuracy": 0.933641975308642,
+    "precision": 0.8409090909090909
+  },
+  "matrice_confusion": {
+    "vn": 494,
+    "fp": 21,
+    "fn": 22,
+    "vp": 111
+  },
+  "duree_entrainement_sec": 1396.7987235250002,
+  "duree_evaluation_sec": 11.780229075000534,
+  "modele": {
+    "architecture": "mobilenet_v2(weights=None), entrée 1 canal, sortie 2 classes",
+    "nombre_parametres": 2225858
+  },
+  "environnement": {
+    "python": "3.14.6",
+    "torch": "2.14.1+cu130",
+    "torchvision": "0.29.2+cu132",
+    "cuda": "13.0",
+    "cudnn": 92400,
+    "gpu": "Quadro T1000",
+    "cudnn_deterministic": true,
+    "cudnn_benchmark": false
+  },
+  "fichiers": {
+    "modele.pt": {
+      "md5": "963f9669766a369d8c958981690f2855",
+      "octets": 9129739
+    },
+    "predictions.csv": {
+      "md5": "baaf4d621f47b4eb51de87a98f7f088e",
+      "octets": 33277
+    },
+    "historique.csv": {
+      "md5": "2aaf437fc4801a3fc61793fc9e8cb431",
+      "octets": 1094
+    },
+    "courbes.png": {
+      "md5": "cef5b5c2eb35c90512a8054c14a6d518",
+      "octets": 75101
+    }
+  },
+  "statut": "termine"
+}

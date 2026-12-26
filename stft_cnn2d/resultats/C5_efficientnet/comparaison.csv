@@ -1,0 +1,4 @@
+,macc,macc,sensibilite,sensibilite,specificite,specificite,f1,f1,roc_auc,roc_auc,accuracy,accuracy,precision,precision,parametres,parametres,taille_octets,taille_octets,macs,macs,gain_taille_x,gain_taille_x,perte_macc_points,perte_macc_points,duree_entrainement_sec,duree_entrainement_sec
+,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std,mean,std
+variante,,,,,,,,,,,,,,,,,,,,,,,,,,
+efficientnet_lite0,0.882271698664136,0.020300373630365045,0.8270676691729323,0.02436368683611975,0.9374757281553399,0.020841021926211626,0.8003090166612509,0.04002775997122334,0.9612643258632018,0.01325387885780923,0.9148148148148149,0.02001418868749808,0.7763151904482082,0.05751556804223611,3372994.0,0.0,13743489.0,0.0,174258064.0,0.0,0.6642955802562217,0.0,0.9336447915906309,2.225140800388848,1657.038956702,37.89065821032702

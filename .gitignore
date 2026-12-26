@@ -1,0 +1,21 @@
+# Données brutes PhysioNet (dossier ou lien symbolique)
+physionet.org
+# Poids de modèles (lourds, régénérables)
+*.pt
+*.pth
+# Documents (dont PDF du cours)
+*.pdf
+# Copies locales du notebook
+sauvegardes/
+# Jupyter / Python
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+# Journaux d'exécution
+*.log
+# Données PhysioNet 2016 versionnées : uniquement les fichiers lus par le pipeline
+stft_cnn2d/donnees/challenge-2016/**
+!stft_cnn2d/donnees/challenge-2016/**/
+!stft_cnn2d/donnees/challenge-2016/training-?/*.wav
+!stft_cnn2d/donnees/challenge-2016/training-?/REFERENCE.csv
+!stft_cnn2d/donnees/challenge-2016/annotations/Online_Appendix_training_set.csv
